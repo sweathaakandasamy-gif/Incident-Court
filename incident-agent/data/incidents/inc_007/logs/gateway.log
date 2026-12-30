@@ -1,0 +1,5 @@
+2026-12-18T11:00:02Z INFO  req /v1/orders 200 812ms
+2026-12-18T11:01:44Z WARN  slow upstream response payments_gateway 3.9s
+2026-12-18T11:02:10Z INFO  req /v1/orders 200 3790ms
+2026-12-18T11:03:30Z INFO  jvm gc pause 1.2s
+2026-12-18T11:04:50Z INFO  req /v1/orders 200 4101ms

@@ -1,0 +1,2 @@
+commit 2cc80e9 (2026-12-18 10:30) author=dev7
+    infra: tighten db firewall to the new vpc range

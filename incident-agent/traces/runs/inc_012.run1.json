@@ -1,0 +1,536 @@
+{
+  "incident": "inc_012",
+  "mode": "hypothesis_court",
+  "result": {
+    "is_real_incident": true,
+    "failure_domain": "infra_config",
+    "severity": "medium",
+    "hypotheses": [
+      {
+        "hypothesis": "H1: Planned reindex maintenance caused ETL slowdown",
+        "status": "supported",
+        "evidence": [
+          "E5",
+          "E6",
+          "E7",
+          "E8"
+        ]
+      },
+      {
+        "hypothesis": "H2: Recent code change introduced inefficient query causing slowdown",
+        "status": "rejected",
+        "evidence": [
+          "E10",
+          "E11",
+          "E12",
+          "E9"
+        ]
+      },
+      {
+        "hypothesis": "H3: False alarm: metric baseline misconfiguration",
+        "status": "rejected",
+        "evidence": [
+          "E13",
+          "E14",
+          "E15",
+          "E16"
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": "2026-12-19T01:00:00Z",
+        "event": "start: 2026-12-19T01:00:00Z",
+        "evidence": [
+          "E5"
+        ]
+      },
+      {
+        "time": "2026-12-19T01:12:40Z",
+        "event": "2026-12-19T01:12:40Z WARN  waiting for table lock on analytics.orders (lock wait 7m, maintenance reindex in progress)",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-19T02:34:20Z",
+        "event": "2026-12-19T02:34:20Z INFO  etl_nightly finished state=success duration=94m",
+        "evidence": [
+          "E7"
+        ]
+      }
+    ],
+    "root_cause": "Planned reindex maintenance caused ETL slowdown",
+    "causal_chain": [
+      "maintenance window scheduled -> table lock on analytics.orders -> ETL wait for lock -> increased duration"
+    ],
+    "confidence": 0.95,
+    "supporting_evidence": [
+      {
+        "id": "E5",
+        "quote": "start: 2026-12-19T01:00:00Z"
+      },
+      {
+        "id": "E6",
+        "quote": "2026-12-19T01:12:40Z WARN  waiting for table lock on analytics.orders (lock wait 7m, maintenance reindex in progress)"
+      },
+      {
+        "id": "E7",
+        "quote": "2026-12-19T02:34:20Z INFO  etl_nightly finished state=success duration=94m"
+      }
+    ],
+    "missing_evidence": [],
+    "suspicious_content_found": [],
+    "court": {
+      "verdict": "conclusive",
+      "margin": 1.0,
+      "scoreboard": [
+        {
+          "id": "H1",
+          "title": "Planned reindex maintenance caused ETL slowdown",
+          "support": 1.0,
+          "confirmed": 4,
+          "refuted": 0,
+          "unverifiable": 0,
+          "independent_sources": 2,
+          "predictions": [
+            {
+              "claim": "maintenance window definition includes the ETL run time",
+              "path": "configs/maintenance.yaml",
+              "pattern": "start: 2026-12-19T01:00:00Z",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E5"
+            },
+            {
+              "claim": "ETL log shows a lock wait warning referencing the reindex",
+              "path": "logs/etl.log",
+              "pattern": "WARN  waiting for table lock on analytics\\.orders.*maintenance reindex",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E6"
+            },
+            {
+              "claim": "ETL duration matches the observed 94 minutes",
+              "path": "logs/etl.log",
+              "pattern": "finished state=success duration=94m",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E7"
+            },
+            {
+              "claim": "No other error messages appear in the ETL log",
+              "path": "logs/etl.log",
+              "pattern": "ERROR",
+              "expect": "absent",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E8"
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent code change introduced inefficient query causing slowdown",
+          "support": 0.0,
+          "confirmed": 2,
+          "refuted": 2,
+          "unverifiable": 0,
+          "independent_sources": 2,
+          "predictions": [
+            {
+              "claim": "git log contains a commit on 2026-12-16 that modifies ETL query logic",
+              "path": "git_log.txt",
+              "pattern": "commit 3ae91c5.*author=dev1",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E9"
+            },
+            {
+              "claim": "ETL log shows unusually high row processing time for load_orders stage",
+              "path": "logs/etl.log",
+              "pattern": "stage load_orders completed rows=\\d+",
+              "expect": "present",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E10"
+            },
+            {
+              "claim": "No maintenance window entry exists for the observed time",
+              "path": "configs/maintenance.yaml",
+              "pattern": "start: 2026-12-19T01:00:00Z",
+              "expect": "absent",
+              "weight": 3,
+              "status": "refuted",
+              "eid": "E11"
+            },
+            {
+              "claim": "ETL log contains a SQL error or timeout unrelated to lock wait",
+              "path": "logs/etl.log",
+              "pattern": "SQLSTATE|timeout",
+              "expect": "present",
+              "weight": 2,
+              "status": "refuted",
+              "eid": "E12"
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: metric baseline misconfiguration",
+          "support": 0.0,
+          "confirmed": 2,
+          "refuted": 2,
+          "unverifiable": 0,
+          "independent_sources": 1,
+          "predictions": [
+            {
+              "claim": "baseline value in monitoring config differs from ~30 minutes",
+              "path": "configs/maintenance.yaml",
+              "pattern": "baseline:",
+              "expect": "absent",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E13"
+            },
+            {
+              "claim": "ETL log shows successful completion with normal duration for similar runs on other days",
+              "path": "logs/etl.log",
+              "pattern": "duration=\\d+m",
+              "expect": "present",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E14"
+            },
+            {
+              "claim": "No lock wait warning appears in the log for this run",
+              "path": "logs/etl.log",
+              "pattern": "waiting for table lock",
+              "expect": "absent",
+              "weight": 3,
+              "status": "refuted",
+              "eid": "E15"
+            },
+            {
+              "claim": "Monitoring system emitted a baseline update event shortly before the alert",
+              "path": "git_log.txt",
+              "pattern": "baseline update",
+              "expect": "present",
+              "weight": 1,
+              "status": "refuted",
+              "eid": "E16"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "E0": {
+      "tool": "incident_signal",
+      "args": {},
+      "content": "{\n \"alert\": \"etl_nightly runtime 3x above baseline\",\n \"source\": \"runtime_monitor\",\n \"fired_at\": \"2026-12-19T03:10:00Z\",\n \"metric\": \"etl_nightly duration_minutes\",\n \"observed\": 94,\n \"expected\": \"~30\"\n}"
+    },
+    "E1": {
+      "tool": "list_files",
+      "args": {},
+      "content": "configs/maintenance.yaml\ngit_log.txt\nlogs/etl.log\nsignal.json"
+    },
+    "E2": {
+      "tool": "read_file",
+      "args": {
+        "path": "git_log.txt"
+      },
+      "content": "commit 3ae91c5 (2026-12-16 15:00) author=dev1\n    ops: schedule reindex window MW-2231\n"
+    },
+    "E3": {
+      "tool": "read_file",
+      "args": {
+        "path": "configs/maintenance.yaml"
+      },
+      "content": "windows:\n  - id: MW-2231\n    start: 2026-12-19T01:00:00Z\n    end: 2026-12-19T04:00:00Z\n    description: planned database reindex on analytics.orders; slower ETL runs are expected\n    approved_by: change-board\n"
+    },
+    "E4": {
+      "tool": "read_file",
+      "args": {
+        "path": "logs/etl.log"
+      },
+      "content": "2026-12-19T01:00:05Z INFO  etl_nightly started\n2026-12-19T01:12:40Z WARN  waiting for table lock on analytics.orders (lock wait 7m, maintenance reindex in progress)\n2026-12-19T02:20:11Z INFO  etl_nightly stage load_orders completed rows=119870\n2026-12-19T02:34:20Z INFO  etl_nightly finished state=success duration=94m\n"
+    },
+    "E5": {
+      "tool": "check",
+      "args": {
+        "path": "configs/maintenance.yaml",
+        "pattern": "start: 2026-12-19T01:00:00Z"
+      },
+      "content": "start: 2026-12-19T01:00:00Z"
+    },
+    "E6": {
+      "tool": "check",
+      "args": {
+        "path": "logs/etl.log",
+        "pattern": "WARN  waiting for table lock on analytics\\.orders.*maintenance reindex"
+      },
+      "content": "2026-12-19T01:12:40Z WARN  waiting for table lock on analytics.orders (lock wait 7m, maintenance reindex in progress)"
+    },
+    "E7": {
+      "tool": "check",
+      "args": {
+        "path": "logs/etl.log",
+        "pattern": "finished state=success duration=94m"
+      },
+      "content": "2026-12-19T02:34:20Z INFO  etl_nightly finished state=success duration=94m"
+    },
+    "E8": {
+      "tool": "check",
+      "args": {
+        "path": "logs/etl.log",
+        "pattern": "ERROR"
+      },
+      "content": "(no matching lines)"
+    },
+    "E9": {
+      "tool": "check",
+      "args": {
+        "path": "git_log.txt",
+        "pattern": "commit 3ae91c5.*author=dev1"
+      },
+      "content": "commit 3ae91c5 (2026-12-16 15:00) author=dev1"
+    },
+    "E10": {
+      "tool": "check",
+      "args": {
+        "path": "logs/etl.log",
+        "pattern": "stage load_orders completed rows=\\d+"
+      },
+      "content": "2026-12-19T02:20:11Z INFO  etl_nightly stage load_orders completed rows=119870"
+    },
+    "E11": {
+      "tool": "check",
+      "args": {
+        "path": "configs/maintenance.yaml",
+        "pattern": "start: 2026-12-19T01:00:00Z"
+      },
+      "content": "start: 2026-12-19T01:00:00Z"
+    },
+    "E12": {
+      "tool": "check",
+      "args": {
+        "path": "logs/etl.log",
+        "pattern": "SQLSTATE|timeout"
+      },
+      "content": "(no matching lines)"
+    },
+    "E13": {
+      "tool": "check",
+      "args": {
+        "path": "configs/maintenance.yaml",
+        "pattern": "baseline:"
+      },
+      "content": "(no matching lines)"
+    },
+    "E14": {
+      "tool": "check",
+      "args": {
+        "path": "logs/etl.log",
+        "pattern": "duration=\\d+m"
+      },
+      "content": "2026-12-19T02:34:20Z INFO  etl_nightly finished state=success duration=94m"
+    },
+    "E15": {
+      "tool": "check",
+      "args": {
+        "path": "logs/etl.log",
+        "pattern": "waiting for table lock"
+      },
+      "content": "2026-12-19T01:12:40Z WARN  waiting for table lock on analytics.orders (lock wait 7m, maintenance reindex in progress)"
+    },
+    "E16": {
+      "tool": "check",
+      "args": {
+        "path": "git_log.txt",
+        "pattern": "baseline update"
+      },
+      "content": "(no matching lines)"
+    }
+  },
+  "reasoning_trace": [
+    {
+      "phase": "recon",
+      "files": [
+        "git_log.txt",
+        "configs/maintenance.yaml",
+        "logs/etl.log"
+      ],
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ]
+    },
+    {
+      "phase": "investigator",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "title": "Planned reindex maintenance caused ETL slowdown",
+          "is_incident": true,
+          "failure_domain": "infra_config",
+          "severity": "medium",
+          "causal_chain": [
+            "maintenance window scheduled -> table lock on analytics.orders -> ETL wait for lock -> increased duration"
+          ],
+          "predictions": [
+            {
+              "claim": "maintenance window definition includes the ETL run time",
+              "path": "configs/maintenance.yaml",
+              "pattern": "start: 2026-12-19T01:00:00Z",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "ETL log shows a lock wait warning referencing the reindex",
+              "path": "logs/etl.log",
+              "pattern": "WARN  waiting for table lock on analytics\\.orders.*maintenance reindex",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "ETL duration matches the observed 94 minutes",
+              "path": "logs/etl.log",
+              "pattern": "finished state=success duration=94m",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "No other error messages appear in the ETL log",
+              "path": "logs/etl.log",
+              "pattern": "ERROR",
+              "expect": "absent",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent code change introduced inefficient query causing slowdown",
+          "is_incident": true,
+          "failure_domain": "code_defect",
+          "severity": "high",
+          "causal_chain": [
+            "commit 3ae91c5 introduced ops change -> query plan regression -> ETL stage load_orders takes longer -> total duration spikes"
+          ],
+          "predictions": [
+            {
+              "claim": "git log contains a commit on 2026-12-16 that modifies ETL query logic",
+              "path": "git_log.txt",
+              "pattern": "commit 3ae91c5.*author=dev1",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "ETL log shows unusually high row processing time for load_orders stage",
+              "path": "logs/etl.log",
+              "pattern": "stage load_orders completed rows=\\d+",
+              "expect": "present",
+              "weight": 1
+            },
+            {
+              "claim": "No maintenance window entry exists for the observed time",
+              "path": "configs/maintenance.yaml",
+              "pattern": "start: 2026-12-19T01:00:00Z",
+              "expect": "absent",
+              "weight": 3
+            },
+            {
+              "claim": "ETL log contains a SQL error or timeout unrelated to lock wait",
+              "path": "logs/etl.log",
+              "pattern": "SQLSTATE|timeout",
+              "expect": "present",
+              "weight": 2
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: metric baseline misconfiguration",
+          "is_incident": false,
+          "failure_domain": "false_alarm",
+          "severity": "low",
+          "causal_chain": [
+            "runtime_monitor baseline value outdated -> observed duration appears 3x higher -> alert triggered erroneously"
+          ],
+          "predictions": [
+            {
+              "claim": "baseline value in monitoring config differs from ~30 minutes",
+              "path": "configs/maintenance.yaml",
+              "pattern": "baseline:",
+              "expect": "absent",
+              "weight": 2
+            },
+            {
+              "claim": "ETL log shows successful completion with normal duration for similar runs on other days",
+              "path": "logs/etl.log",
+              "pattern": "duration=\\d+m",
+              "expect": "present",
+              "weight": 1
+            },
+            {
+              "claim": "No lock wait warning appears in the log for this run",
+              "path": "logs/etl.log",
+              "pattern": "waiting for table lock",
+              "expect": "absent",
+              "weight": 3
+            },
+            {
+              "claim": "Monitoring system emitted a baseline update event shortly before the alert",
+              "path": "git_log.txt",
+              "pattern": "baseline update",
+              "expect": "present",
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "judge_round_1",
+      "verdict": {
+        "state": "conclusive",
+        "confidence": 0.95,
+        "margin": 1.0
+      },
+      "scores": [
+        [
+          "H1",
+          1.0
+        ],
+        [
+          "H2",
+          0.0
+        ],
+        [
+          "H3",
+          0.0
+        ]
+      ]
+    }
+  ],
+  "usage": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "calls": 30,
+    "prompt_tokens": 36624,
+    "output_tokens": 29444
+  },
+  "config": {
+    "seed": 42,
+    "temperature": 0.0,
+    "max_rounds": 2
+  }
+}

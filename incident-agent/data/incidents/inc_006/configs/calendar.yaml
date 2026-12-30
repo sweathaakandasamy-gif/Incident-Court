@@ -1,0 +1,4 @@
+holidays:
+  - date: 2026-12-25
+    name: Christmas Day
+    expected_volume_change: -50%

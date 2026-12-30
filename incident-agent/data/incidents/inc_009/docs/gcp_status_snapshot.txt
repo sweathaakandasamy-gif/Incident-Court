@@ -1,0 +1,2 @@
+BigQuery (us-central1): service disruption, elevated error rates for jobs and queries.
+Started 2026-12-18T08:05Z. Mitigated 2026-12-18T09:05Z. Customers may retry failed jobs.

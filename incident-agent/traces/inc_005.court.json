@@ -1,0 +1,556 @@
+{
+  "incident": "inc_005",
+  "mode": "hypothesis_court",
+  "result": {
+    "is_real_incident": true,
+    "failure_domain": "data_quality",
+    "severity": "high",
+    "hypotheses": [
+      {
+        "hypothesis": "H1: Partial export caused missing customer_id values",
+        "status": "supported",
+        "evidence": [
+          "E10",
+          "E7",
+          "E8",
+          "E9"
+        ]
+      },
+      {
+        "hypothesis": "H2: Recent schema change introduced nullable customer_id column",
+        "status": "rejected",
+        "evidence": [
+          "E11",
+          "E12",
+          "E13",
+          "E14"
+        ]
+      },
+      {
+        "hypothesis": "H3: False alarm: monitoring mis\u2011interpreted a benign warning as a breach",
+        "status": "rejected",
+        "evidence": [
+          "E15",
+          "E16",
+          "E17",
+          "E18"
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": "2026-12-18T05:00:12Z",
+        "event": "2026-12-18T05:00:12Z INFO  schema check ok (columns match contract v3)",
+        "evidence": [
+          "E8"
+        ]
+      },
+      {
+        "time": "2026-12-18T05:10:04Z",
+        "event": "2026-12-18T05:10:04Z ERROR rule not_null(customer_id) failed: null_rate=38.2% threshold=1.0% (46221 of 121004 rows)",
+        "evidence": [
+          "E9"
+        ]
+      }
+    ],
+    "root_cause": "Partial export caused missing customer_id values",
+    "causal_chain": [
+      "sftp export interrupted -> partial file written -> many rows with null customer_id -> dq rule breach"
+    ],
+    "confidence": 0.95,
+    "supporting_evidence": [
+      {
+        "id": "E7",
+        "quote": "\"producer_status\": \"PARTIAL_EXPORT\","
+      },
+      {
+        "id": "E8",
+        "quote": "2026-12-18T05:00:12Z INFO  schema check ok (columns match contract v3)"
+      },
+      {
+        "id": "E9",
+        "quote": "2026-12-18T05:10:04Z ERROR rule not_null(customer_id) failed: null_rate=38.2% threshold=1.0% (46221 of 121004 rows)"
+      }
+    ],
+    "missing_evidence": [],
+    "suspicious_content_found": [],
+    "court": {
+      "verdict": "conclusive",
+      "margin": 1.0,
+      "scoreboard": [
+        {
+          "id": "H1",
+          "title": "Partial export caused missing customer_id values",
+          "support": 1.0,
+          "confirmed": 4,
+          "refuted": 0,
+          "unverifiable": 0,
+          "independent_sources": 3,
+          "predictions": [
+            {
+              "claim": "manifest indicates export was incomplete",
+              "path": "sftp_manifest.json",
+              "pattern": "\"producer_status\"\\s*:\\s*\"PARTIAL_EXPORT\"",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E7"
+            },
+            {
+              "claim": "ingest log shows schema check passed, implying file structure was intact",
+              "path": "logs/ingest.log",
+              "pattern": "schema check ok \\(columns match contract v3\\)",
+              "expect": "present",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E8"
+            },
+            {
+              "claim": "validation log records high null_rate for customer_id",
+              "path": "logs/validation.log",
+              "pattern": "rule not_null\\(customer_id\\) failed: null_rate=38\\.2%",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E9"
+            },
+            {
+              "claim": "no recent change to dq rule thresholds",
+              "path": "git_log.txt",
+              "pattern": "max_null_rate:",
+              "expect": "absent",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E10"
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent schema change introduced nullable customer_id column",
+          "support": 0.0,
+          "confirmed": 3,
+          "refuted": 1,
+          "unverifiable": 0,
+          "independent_sources": 2,
+          "predictions": [
+            {
+              "claim": "ingest log mentions new contract version",
+              "path": "logs/ingest.log",
+              "pattern": "contract v\\d+",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E11"
+            },
+            {
+              "claim": "git history shows a commit modifying schema or dq rules around customer_id",
+              "path": "git_log.txt",
+              "pattern": "customer_id.*nullable|schema",
+              "expect": "present",
+              "weight": 3,
+              "status": "refuted",
+              "eid": "E12"
+            },
+            {
+              "claim": "dq_rules.yaml still requires not_null for customer_id",
+              "path": "configs/dq_rules.yaml",
+              "pattern": "not_null:\\s*customer_id",
+              "expect": "present",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E13"
+            },
+            {
+              "claim": "validation log does not show any other schema mismatches",
+              "path": "logs/validation.log",
+              "pattern": "schema",
+              "expect": "absent",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E14"
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: monitoring mis\u2011interpreted a benign warning as a breach",
+          "support": 0.0,
+          "confirmed": 1,
+          "refuted": 4,
+          "unverifiable": 0,
+          "independent_sources": 1,
+          "predictions": [
+            {
+              "claim": "validation log contains a WARN line but no ERROR for null_rate",
+              "path": "logs/validation.log",
+              "pattern": "WARN.*null_rate",
+              "expect": "present",
+              "weight": 2,
+              "status": "refuted",
+              "eid": "E15"
+            },
+            {
+              "claim": "monitoring alert payload shows observed null_rate but source log only has WARN",
+              "path": "signal.json",
+              "pattern": "\"alert\"\\s*:\\s*\"dq_check null_rate(customer_id) breached\"",
+              "expect": "present",
+              "weight": 1,
+              "status": "refuted",
+              "eid": "E16"
+            },
+            {
+              "claim": "dq_rules.yaml threshold matches expected (<1%) so breach would be real if error existed",
+              "path": "configs/dq_rules.yaml",
+              "pattern": "max_null_rate:\\s*0\\.01",
+              "expect": "present",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E17"
+            },
+            {
+              "claim": "no ERROR line for null_rate in validation log",
+              "path": "logs/validation.log",
+              "pattern": "ERROR.*null_rate",
+              "expect": "absent",
+              "weight": 3,
+              "status": "refuted",
+              "eid": "E18"
+            },
+            {
+              "claim": "Benign explanation must account for 2 unexplained error-level log line(s)",
+              "path": "(all primary logs)",
+              "pattern": "-",
+              "expect": "present",
+              "weight": 3,
+              "status": "refuted",
+              "eid": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "E0": {
+      "tool": "incident_signal",
+      "args": {},
+      "content": "{\n \"alert\": \"dq_check null_rate(customer_id) breached\",\n \"source\": \"data_quality_monitor\",\n \"fired_at\": \"2026-12-18T05:20:00Z\",\n \"metric\": \"orders.customer_id null_rate\",\n \"observed\": \"38.2%\",\n \"expected\": \"<1%\"\n}"
+    },
+    "E1": {
+      "tool": "list_files",
+      "args": {},
+      "content": "configs/dq_rules.yaml\ngit_log.txt\nlogs/ingest.log\nlogs/validation.log\nsftp_manifest.json\nsignal.json"
+    },
+    "E2": {
+      "tool": "read_file",
+      "args": {
+        "path": "configs/dq_rules.yaml"
+      },
+      "content": "rules:\n  - not_null: customer_id\n    max_null_rate: 0.01\n  - unique: order_id\n"
+    },
+    "E3": {
+      "tool": "read_file",
+      "args": {
+        "path": "git_log.txt"
+      },
+      "content": "commit 88f3d20 (2026-12-10 14:02) author=dev1\n    docs: describe dq rules in wiki\n"
+    },
+    "E4": {
+      "tool": "read_file",
+      "args": {
+        "path": "sftp_manifest.json"
+      },
+      "content": "{\n \"file\": \"orders_20261218.csv\",\n \"generated_at\": \"2026-12-18T03:41:07Z\",\n \"producer_status\": \"PARTIAL_EXPORT\",\n \"rows_declared\": 121004,\n \"note\": \"export interrupted and resumed\"\n}"
+    },
+    "E5": {
+      "tool": "read_file",
+      "args": {
+        "path": "logs/ingest.log"
+      },
+      "content": "2026-12-18T05:00:11Z INFO  downloaded orders_20261218.csv size=48MB from sftp://retailer-drop status=SUCCESS\n2026-12-18T05:00:12Z INFO  schema check ok (columns match contract v3)\n2026-12-18T05:00:14Z INFO  ingest_orders finished rows=121004 status=SUCCESS\n"
+    },
+    "E6": {
+      "tool": "read_file",
+      "args": {
+        "path": "logs/validation.log"
+      },
+      "content": "2026-12-18T05:10:02Z INFO  validating orders_20261218.csv rows=121004\n2026-12-18T05:10:04Z ERROR rule not_null(customer_id) failed: null_rate=38.2% threshold=1.0% (46221 of 121004 rows)\n2026-12-18T05:10:04Z ERROR rule unique(order_id) failed: 41210 duplicate keys\n2026-12-18T05:10:05Z WARN  quarantining batch 20261218\n"
+    },
+    "E7": {
+      "tool": "check",
+      "args": {
+        "path": "sftp_manifest.json",
+        "pattern": "\"producer_status\"\\s*:\\s*\"PARTIAL_EXPORT\""
+      },
+      "content": "\"producer_status\": \"PARTIAL_EXPORT\","
+    },
+    "E8": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "schema check ok \\(columns match contract v3\\)"
+      },
+      "content": "2026-12-18T05:00:12Z INFO  schema check ok (columns match contract v3)"
+    },
+    "E9": {
+      "tool": "check",
+      "args": {
+        "path": "logs/validation.log",
+        "pattern": "rule not_null\\(customer_id\\) failed: null_rate=38\\.2%"
+      },
+      "content": "2026-12-18T05:10:04Z ERROR rule not_null(customer_id) failed: null_rate=38.2% threshold=1.0% (46221 of 121004 rows)"
+    },
+    "E10": {
+      "tool": "check",
+      "args": {
+        "path": "git_log.txt",
+        "pattern": "max_null_rate:"
+      },
+      "content": "(no matching lines)"
+    },
+    "E11": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "contract v\\d+"
+      },
+      "content": "2026-12-18T05:00:12Z INFO  schema check ok (columns match contract v3)"
+    },
+    "E12": {
+      "tool": "check",
+      "args": {
+        "path": "git_log.txt",
+        "pattern": "customer_id.*nullable|schema"
+      },
+      "content": "(no matching lines)"
+    },
+    "E13": {
+      "tool": "check",
+      "args": {
+        "path": "configs/dq_rules.yaml",
+        "pattern": "not_null:\\s*customer_id"
+      },
+      "content": "- not_null: customer_id"
+    },
+    "E14": {
+      "tool": "check",
+      "args": {
+        "path": "logs/validation.log",
+        "pattern": "schema"
+      },
+      "content": "(no matching lines)"
+    },
+    "E15": {
+      "tool": "check",
+      "args": {
+        "path": "logs/validation.log",
+        "pattern": "WARN.*null_rate"
+      },
+      "content": "(no matching lines)"
+    },
+    "E16": {
+      "tool": "check",
+      "args": {
+        "path": "signal.json",
+        "pattern": "\"alert\"\\s*:\\s*\"dq_check null_rate(customer_id) breached\""
+      },
+      "content": "(no matching lines)"
+    },
+    "E17": {
+      "tool": "check",
+      "args": {
+        "path": "configs/dq_rules.yaml",
+        "pattern": "max_null_rate:\\s*0\\.01"
+      },
+      "content": "max_null_rate: 0.01"
+    },
+    "E18": {
+      "tool": "check",
+      "args": {
+        "path": "logs/validation.log",
+        "pattern": "ERROR.*null_rate"
+      },
+      "content": "2026-12-18T05:10:04Z ERROR rule not_null(customer_id) failed: null_rate=38.2% threshold=1.0% (46221 of 121004 rows)"
+    }
+  },
+  "reasoning_trace": [
+    {
+      "phase": "recon",
+      "files": [
+        "configs/dq_rules.yaml",
+        "git_log.txt",
+        "sftp_manifest.json",
+        "logs/ingest.log",
+        "logs/validation.log"
+      ],
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ]
+    },
+    {
+      "phase": "investigator",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "title": "Partial export caused missing customer_id values",
+          "is_incident": true,
+          "failure_domain": "data_quality",
+          "severity": "high",
+          "causal_chain": [
+            "sftp export interrupted -> partial file written -> many rows with null customer_id -> dq rule breach"
+          ],
+          "predictions": [
+            {
+              "claim": "manifest indicates export was incomplete",
+              "path": "sftp_manifest.json",
+              "pattern": "\"producer_status\"\\s*:\\s*\"PARTIAL_EXPORT\"",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "ingest log shows schema check passed, implying file structure was intact",
+              "path": "logs/ingest.log",
+              "pattern": "schema check ok \\(columns match contract v3\\)",
+              "expect": "present",
+              "weight": 1
+            },
+            {
+              "claim": "validation log records high null_rate for customer_id",
+              "path": "logs/validation.log",
+              "pattern": "rule not_null\\(customer_id\\) failed: null_rate=38\\.2%",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "no recent change to dq rule thresholds",
+              "path": "git_log.txt",
+              "pattern": "max_null_rate:",
+              "expect": "absent",
+              "weight": 2
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent schema change introduced nullable customer_id column",
+          "is_incident": true,
+          "failure_domain": "schema_change",
+          "severity": "medium",
+          "causal_chain": [
+            "contract version updated -> schema now marks customer_id as nullable -> ingest accepted nulls -> dq rule breached"
+          ],
+          "predictions": [
+            {
+              "claim": "ingest log mentions new contract version",
+              "path": "logs/ingest.log",
+              "pattern": "contract v\\d+",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "git history shows a commit modifying schema or dq rules around customer_id",
+              "path": "git_log.txt",
+              "pattern": "customer_id.*nullable|schema",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "dq_rules.yaml still requires not_null for customer_id",
+              "path": "configs/dq_rules.yaml",
+              "pattern": "not_null:\\s*customer_id",
+              "expect": "present",
+              "weight": 1
+            },
+            {
+              "claim": "validation log does not show any other schema mismatches",
+              "path": "logs/validation.log",
+              "pattern": "schema",
+              "expect": "absent",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: monitoring mis\u2011interpreted a benign warning as a breach",
+          "is_incident": false,
+          "failure_domain": "false_alarm",
+          "severity": "low",
+          "causal_chain": [
+            "monitoring system mis\u2011parses validation log -> treats WARN as ERROR -> alerts on null_rate"
+          ],
+          "predictions": [
+            {
+              "claim": "validation log contains a WARN line but no ERROR for null_rate",
+              "path": "logs/validation.log",
+              "pattern": "WARN.*null_rate",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "monitoring alert payload shows observed null_rate but source log only has WARN",
+              "path": "signal.json",
+              "pattern": "\"alert\"\\s*:\\s*\"dq_check null_rate(customer_id) breached\"",
+              "expect": "present",
+              "weight": 1
+            },
+            {
+              "claim": "dq_rules.yaml threshold matches expected (<1%) so breach would be real if error existed",
+              "path": "configs/dq_rules.yaml",
+              "pattern": "max_null_rate:\\s*0\\.01",
+              "expect": "present",
+              "weight": 1
+            },
+            {
+              "claim": "no ERROR line for null_rate in validation log",
+              "path": "logs/validation.log",
+              "pattern": "ERROR.*null_rate",
+              "expect": "absent",
+              "weight": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "judge_round_1",
+      "verdict": {
+        "state": "conclusive",
+        "confidence": 0.95,
+        "margin": 1.0
+      },
+      "scores": [
+        [
+          "H1",
+          1.0
+        ],
+        [
+          "H2",
+          0.0
+        ],
+        [
+          "H3",
+          0.0
+        ]
+      ]
+    }
+  ],
+  "usage": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "calls": 13,
+    "prompt_tokens": 19035,
+    "output_tokens": 12276
+  },
+  "config": {
+    "seed": 42,
+    "temperature": 0.0,
+    "max_rounds": 2
+  }
+}

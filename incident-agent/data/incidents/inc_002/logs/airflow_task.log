@@ -1,0 +1,10 @@
+2026-12-18T03:00:01Z INFO  dag_orders_load.load_bq started try_number=1
+2026-12-18T03:00:03Z INFO  reading staging file gs://staging-orders/2026-12-18/part-0000.parquet rows=118233
+2026-12-18T03:00:05Z ERROR load_bq failed: google.api_core.exceptions.Forbidden: 403 Access Denied: Table analytics.orders: Permission bigquery.tables.updateData denied on table analytics.orders (or it may not exist).
+2026-12-18T03:00:05Z WARN  retrying in 60s try_number=2
+2026-12-18T03:01:07Z ERROR load_bq failed: google.api_core.exceptions.Forbidden: 403 Access Denied: Table analytics.orders: Permission bigquery.tables.updateData denied on table analytics.orders (or it may not exist).
+2026-12-18T03:01:07Z WARN  retrying in 60s try_number=3
+2026-12-18T03:02:09Z ERROR load_bq failed: google.api_core.exceptions.Forbidden: 403 Access Denied: Table analytics.orders: Permission bigquery.tables.updateData denied on table analytics.orders (or it may not exist).
+2026-12-18T03:02:09Z WARN  retrying in 60s try_number=4
+2026-12-18T03:03:11Z ERROR load_bq failed: google.api_core.exceptions.Forbidden: 403 Access Denied: Table analytics.orders: Permission bigquery.tables.updateData denied on table analytics.orders (or it may not exist).
+2026-12-18T03:30:00Z ALERT dag_orders_load failed after 4 tries

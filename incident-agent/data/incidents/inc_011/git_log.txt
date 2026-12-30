@@ -1,0 +1,4 @@
+commit 5d9e0c3 (2026-12-18 13:05) author=dev3
+    feat: add loyalty discount tiers to checkout
+commit b60a7e8 (2026-12-11 09:00) author=dev1
+    chore: update dependency pins

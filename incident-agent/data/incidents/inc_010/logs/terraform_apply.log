@@ -1,0 +1,4 @@
+2026-12-18T10:41:07Z google_compute_firewall.allow_db_ingress: Modifying... [id=allow-db-ingress]
+2026-12-18T10:41:12Z google_compute_firewall.allow_db_ingress: Modifications complete
+2026-12-18T10:41:12Z   ~ source_ranges = ["10.0.0.0/16"] -> ["10.2.0.0/16"]
+2026-12-18T10:41:13Z Apply complete! Resources: 0 added, 1 changed, 0 destroyed.

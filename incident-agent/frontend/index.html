@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident Court — Falsification-First Root Cause Diagnosis</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <!-- Compact Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand-group">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle navigation sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+          <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+          <path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Incident Court</h1>
+        <p>Falsification-first root cause diagnosis</p>
+      </div>
+    </div>
+
+    <div class="topbar-statuses" aria-label="Security and runtime status">
+      <span class="status-pill ok">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+        Read-only sandbox
+      </span>
+      <span class="status-pill rose">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        Advisor Only
+      </span>
+      <span class="status-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Untrusted Data Quarantined
+      </span>
+      <span class="status-pill ok">
+        <span class="status-dot" aria-hidden="true"></span>
+        Local 127.0.0.1
+      </span>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Compact Persistent Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Incident navigation">
+      <div class="sidebar-mobile-head">
+        <span>Incident Court</span>
+        <button class="btn tertiary" id="sidebarClose" type="button" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <nav class="section-nav" aria-label="Primary sections">
+        <div class="nav-label">Navigation</div>
+        <button class="nav-item active" type="button" data-view="dashboard">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            Incident Dashboard
+          </span>
+        </button>
+        <button class="nav-item" type="button" data-view="details">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/></svg>
+            Investigation Details
+          </span>
+        </button>
+        <button class="nav-item" type="button" data-view="approval">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            Approval Package
+          </span>
+          <span class="nav-badge" id="navApprovalBadge">Pending</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-incidents">
+        <div class="sidebar-head">
+          <h2>Incidents</h2>
+          <span class="count-pill" id="incCount">0</span>
+        </div>
+
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="input has-icon" id="incSearch" type="search" placeholder="Search id, alert, source…">
+        </div>
+
+        <div class="seg-tabs" role="tablist" aria-label="Filter incidents">
+          <button class="seg-tab active" type="button" data-filter="all" role="tab" aria-selected="true">All Incidents</button>
+          <button class="seg-tab" type="button" data-filter="saved" role="tab" aria-selected="false">Saved Runs</button>
+        </div>
+
+        <div class="inc-list" id="incList" role="list"></div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- 1. INCIDENT DASHBOARD -->
+      <section class="view-panel" id="view-dashboard" aria-label="Incident Dashboard">
+        <div class="section-header">
+          <div>
+            <h2>Incident Dashboard</h2>
+            <p>Inspect abnormal signals, launch read-only investigations, and review verified verdicts.</p>
+          </div>
+          <span class="chip rose">Level 1 · Observe → Detect → Diagnose</span>
+        </div>
+
+        <div class="card" id="overviewCard">
+          <div class="overview-header">
+            <div style="min-width:0;flex:1">
+              <div class="chip-row">
+                <span class="chip rose mono" id="ovId">—</span>
+                <span class="chip hidden" id="ovSev"></span>
+                <span class="chip" id="ovInvStatus">Not run</span>
+              </div>
+              <h3 class="overview-title" id="ovTitle">Select an incident</h3>
+              <div class="overview-meta">
+                <span class="meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                  Source: <strong id="ovSource">—</strong>
+                </span>
+                <span class="meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  Fired: <strong id="ovFired">—</strong>
+                </span>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button class="btn primary" id="btnRunLive" type="button" disabled>
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8V4z"/></svg>
+                Run Live Investigation
+              </button>
+              <button class="btn secondary" id="btnReplay" type="button" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                Replay Saved Run
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="ovMetrics">
+            <div class="kpi-card"><div class="kpi-head"><span>Metric Name</span></div><div class="kpi-val small">—</div></div>
+            <div class="kpi-card"><div class="kpi-head"><span>Observed Value</span></div><div class="kpi-val small">—</div></div>
+            <div class="kpi-card"><div class="kpi-head"><span>Expected Value</span></div><div class="kpi-val small">—</div></div>
+            <div class="kpi-card"><div class="kpi-head"><span>Deviation</span></div><div class="kpi-val small">—</div></div>
+          </div>
+
+          <div class="extra-meta hidden" id="ovExtraMeta"></div>
+          <div style="margin-top:12px" id="runStatusWrap">
+            <span class="status-inline" id="runStatus" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <!-- Live Incident Analytics (Real Backend Data) -->
+        <section class="analytics-section" id="analyticsSection" aria-label="Live Incident Analytics">
+          <div class="section-header" style="align-items:center">
+            <div>
+              <h3 style="margin:0;font-size:16.5px;font-weight:700;color:var(--text-primary)">Live Incident Analytics</h3>
+              <p>Real-time visibility into incident patterns, system health and investigation performance.</p>
+            </div>
+            <div class="chip-row">
+              <span class="chip info" id="analyticsTransport">Polling · read-only</span>
+              <span class="chip mono" id="analyticsUpdated">Updated: —</span>
+            </div>
+          </div>
+
+          <div class="analytics-toolbar">
+            <div class="range-group" role="tablist" aria-label="Analytics time range">
+              <button type="button" class="btn tertiary arange active" data-range="all">All Time</button>
+              <button type="button" class="btn tertiary arange" data-range="15m">Last 15m</button>
+              <button type="button" class="btn tertiary arange" data-range="1h">Last 1h</button>
+              <button type="button" class="btn tertiary arange" data-range="24h">Last 24h</button>
+              <button type="button" class="btn tertiary arange" data-range="7d">Last 7d</button>
+              <button type="button" class="btn tertiary arange" data-range="custom">Custom</button>
+              <span class="custom-range hidden" id="customRangeWrap">
+                <input type="date" id="rangeStart" aria-label="Start date">
+                <span class="muted">to</span>
+                <input type="date" id="rangeEnd" aria-label="End date">
+                <button type="button" class="btn primary" id="applyCustomRange" style="padding:5px 10px;font-size:11.5px">Apply</button>
+              </span>
+            </div>
+
+            <div class="analytics-controls">
+              <select id="analyticsServiceFilter" aria-label="Filter by source service">
+                <option value="">All services</option>
+              </select>
+              <select id="analyticsSeverityFilter" aria-label="Filter by severity">
+                <option value="">All severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <label class="toggle-label">
+                <input type="checkbox" id="autoRefreshToggle">
+                Auto-refresh
+              </label>
+              <select id="refreshIntervalSelect" aria-label="Auto-refresh interval">
+                <option value="10000">10s</option>
+                <option value="30000" selected>30s</option>
+                <option value="60000">60s</option>
+              </select>
+              <button type="button" class="btn tertiary" id="btnRefreshAnalytics">↻ Refresh</button>
+            </div>
+          </div>
+
+          <div id="analyticsError" class="callout critical hidden"></div>
+
+          <div class="analytics-grid">
+            <article class="chart-card">
+              <div class="chart-head">
+                <div>
+                  <h4>Incident Activity Trend</h4>
+                  <p>Grouped by real <code>fired_at</code> UTC timestamps &amp; saved verdicts.</p>
+                </div>
+                <span class="chip mono" id="trendCountChip">0 incidents</span>
+              </div>
+              <div id="chartTrend"></div>
+            </article>
+
+            <article class="chart-card">
+              <div class="chart-head">
+                <div>
+                  <h4>Incident Severity Distribution</h4>
+                  <p>Click a segment or legend row to cross-filter analytics.</p>
+                </div>
+                <button type="button" class="btn tertiary hidden" id="clearSevFilter">Clear filter</button>
+              </div>
+              <div id="chartSeverity"></div>
+            </article>
+
+            <article class="chart-card span-2">
+              <div class="chart-head">
+                <div>
+                  <h4>Anomaly Detection Monitoring</h4>
+                  <p>Observed vs expected baseline across numeric incident snapshots. No continuous time-series metric store exists yet.</p>
+                </div>
+                <span class="chip warning">Snapshot readings</span>
+              </div>
+              <div id="chartAnomaly"></div>
+            </article>
+
+            <article class="chart-card">
+              <div class="chart-head">
+                <div>
+                  <h4>Service / Failure Domain Analysis</h4>
+                  <p>Click any bar to cross-filter by service or inspect incidents.</p>
+                </div>
+                <div class="seg-tabs" style="width:auto">
+                  <button type="button" class="seg-tab active" data-dommode="domain">Domains</button>
+                  <button type="button" class="seg-tab" data-dommode="service">Services</button>
+                </div>
+              </div>
+              <div id="chartDomain"></div>
+            </article>
+
+            <article class="chart-card">
+              <div class="chart-head">
+                <div>
+                  <h4>Investigation Performance</h4>
+                  <p>Real verdicts from saved traces plus failed live runs.</p>
+                </div>
+                <span class="chip mono" id="perfCountChip">0 runs</span>
+              </div>
+              <div id="chartPerf"></div>
+            </article>
+
+            <article class="chart-card span-2">
+              <div class="chart-head">
+                <div>
+                  <h4>Agent Execution Analytics</h4>
+                  <p>Per-stage trace activity across Recon, Investigator, Skeptic, and Judge.</p>
+                </div>
+                <span class="chip warning">Durations not recorded</span>
+              </div>
+              <div id="chartAgent"></div>
+            </article>
+          </div>
+        </section>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+              Agent Execution Pipeline
+            </h3>
+            <span class="chip" id="stageMeta">Awaiting run</span>
+          </div>
+          <div class="pipeline" id="stageTrack"></div>
+        </div>
+
+        <div id="dashboardSummary"></div>
+      </section>
+
+      <!-- 2. INVESTIGATION DETAILS -->
+      <section class="view-panel hidden" id="view-details" aria-label="Investigation Details">
+        <div class="section-header">
+          <div>
+            <h2>Investigation Details</h2>
+            <p>Hypothesis scoreboard, key evidence, timeline, dependencies, security audit, and log inspector.</p>
+          </div>
+          <div class="action-row">
+            <button class="btn tertiary" id="btnDetailsBack" type="button">← Dashboard</button>
+            <button class="btn primary" id="btnGoApproval" type="button">Approval Package →</button>
+          </div>
+        </div>
+        <div id="detailsContent"></div>
+      </section>
+
+      <!-- 3. APPROVAL PACKAGE -->
+      <section class="view-panel hidden" id="view-approval" aria-label="Approval Package">
+        <div class="section-header">
+          <div>
+            <h2>Approval Package</h2>
+            <p>Level 2 human-in-the-loop review gate. Decisions are audit-only and never execute changes.</p>
+          </div>
+          <div class="action-row">
+            <button class="btn tertiary" id="btnCopyApproval" type="button">Copy Summary</button>
+            <span class="chip warning">Human Gate Required</span>
+          </div>
+        </div>
+
+        <div class="safety-banner" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+          <div>
+            <strong>Read-Only Architecture — Zero Automated Remediation</strong>
+            <p>Approving, rejecting, or requesting changes records your human review decision locally only. Incident Court never executes commands, modifies configs, changes infrastructure, or writes to investigated systems.</p>
+          </div>
+        </div>
+
+        <div id="approvalContent"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slide-Over Evidence Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="evidenceDrawer" aria-label="Evidence viewer">
+    <div class="drawer-head">
+      <div>
+        <h3 id="drawerTitle">Evidence</h3>
+        <p id="drawerSub"></p>
+      </div>
+      <button class="btn tertiary" id="drawerClose" type="button">Esc ✕</button>
+    </div>
+    <div class="drawer-toolbar">
+      <div class="input-wrap" style="flex:1;min-width:180px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="input has-icon" id="drawerSearch" type="search" placeholder="Search lines in evidence…">
+      </div>
+      <span class="chip rose hidden" id="drawerMatchBadge"></span>
+      <button class="btn tertiary" id="drawerCopy" type="button">Copy</button>
+    </div>
+    <div class="drawer-body">
+      <div class="code-viewer" id="drawerCode"></div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Inline XSS-safe escaper (untrusted logs/tickets/commits render strictly as text) -->
+  <script>
+    window.esc = function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    };
+  </script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

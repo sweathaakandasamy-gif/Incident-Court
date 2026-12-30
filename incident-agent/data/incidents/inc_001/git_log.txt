@@ -1,0 +1,4 @@
+commit a91c3f2 (2026-12-17 22:40) author=dev1@example.com
+    chore: bump orders_api client to v2.4
+commit 77be10d (2026-12-10 11:02) author=dev2@example.com
+    fix: handle null created_at in transform_orders

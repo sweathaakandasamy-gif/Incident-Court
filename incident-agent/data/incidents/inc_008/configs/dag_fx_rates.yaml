@@ -1,0 +1,4 @@
+dag_id: dag_fx_rates
+schedule: "0 3 * * *"
+is_paused: true
+owner: data-platform

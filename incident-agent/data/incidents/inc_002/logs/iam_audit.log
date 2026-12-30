@@ -1,0 +1,3 @@
+2026-12-16T10:02:31Z AuditLog SetIamPolicy resource=projects/analytics-prod principal=terraform-ci action=ADD role=roles/viewer member=group:analysts
+2026-12-17T21:12:09Z AuditLog SetIamPolicy resource=projects/analytics-prod principal=admin-cleanup-job action=REMOVE role=roles/bigquery.dataEditor member=serviceAccount:etl-runner-sa
+2026-12-17T21:12:09Z AuditLog SetIamPolicy resource=projects/analytics-prod principal=admin-cleanup-job action=REMOVE role=roles/storage.objectViewer member=serviceAccount:legacy-export-sa

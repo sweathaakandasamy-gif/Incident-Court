@@ -1,0 +1,8 @@
+{
+ "alert": "crm_contacts freshness lag > 6h",
+ "source": "freshness_monitor",
+ "fired_at": "2026-12-18T09:00:00Z",
+ "metric": "crm_contacts rows ingested",
+ "observed": 4812,
+ "expected": "~120000"
+}

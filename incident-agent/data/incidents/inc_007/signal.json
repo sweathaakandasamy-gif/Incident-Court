@@ -1,0 +1,8 @@
+{
+ "alert": "api_gateway p95 latency high",
+ "source": "apm",
+ "fired_at": "2026-12-18T11:05:00Z",
+ "metric": "p95_latency_ms",
+ "observed": 4100,
+ "expected": "<800"
+}

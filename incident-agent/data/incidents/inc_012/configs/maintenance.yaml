@@ -1,0 +1,6 @@
+windows:
+  - id: MW-2231
+    start: 2026-12-19T01:00:00Z
+    end: 2026-12-19T04:00:00Z
+    description: planned database reindex on analytics.orders; slower ETL runs are expected
+    approved_by: change-board

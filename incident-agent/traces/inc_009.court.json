@@ -1,0 +1,609 @@
+{
+  "incident": "inc_009",
+  "mode": "hypothesis_court",
+  "result": {
+    "is_real_incident": true,
+    "failure_domain": "gcp_service",
+    "severity": "high",
+    "hypotheses": [
+      {
+        "hypothesis": "H1: GCP BigQuery regional service disruption causing load job failures",
+        "status": "supported",
+        "evidence": [
+          "E6",
+          "E7",
+          "E8",
+          "E9"
+        ]
+      },
+      {
+        "hypothesis": "H2: Recent change to BigQuery load job retry budget causing premature exhaustion",
+        "status": "rejected",
+        "evidence": [
+          "E10",
+          "E11",
+          "E12",
+          "E13"
+        ]
+      },
+      {
+        "hypothesis": "H3: False alarm: Monitoring threshold misconfiguration",
+        "status": "rejected",
+        "evidence": [
+          "E13",
+          "E14",
+          "E15",
+          "E16"
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": "2026-12-18T08:10:04Z",
+        "event": "2026-12-18T08:10:04Z ERROR bq load job analytics.orders failed: 503 Service Unavailable: backendError, please retry later",
+        "evidence": [
+          "E7"
+        ]
+      },
+      {
+        "time": "2026-12-18T08:11:20Z",
+        "event": "2026-12-18T08:11:20Z ERROR bq load job analytics.customers failed: 503 Service Unavailable: backendError, please retry later",
+        "evidence": [
+          "E7"
+        ]
+      },
+      {
+        "time": "2026-12-18T08:12:00Z",
+        "event": "2026-12-18T08:12:00Z ERROR marketing_etl bq query failed: 503 backendError (region us-central1)",
+        "evidence": [
+          "E8"
+        ]
+      },
+      {
+        "time": "2026-12-18T08:12:41Z",
+        "event": "2026-12-18T08:12:41Z ERROR bq load job analytics.payments failed: 503 Service Unavailable: backendError, please retry later",
+        "evidence": [
+          "E7"
+        ]
+      },
+      {
+        "time": "2026-12-18T08:13:40Z",
+        "event": "2026-12-18T08:13:40Z ERROR finance_dbt bq job failed: 503 backendError (region us-central1)",
+        "evidence": [
+          "E8"
+        ]
+      },
+      {
+        "time": "2026-12-18T08:14:02Z",
+        "event": "2026-12-18T08:14:02Z ERROR bq load job analytics.returns failed: 503 Service Unavailable: backendError, please retry later",
+        "evidence": [
+          "E7"
+        ]
+      },
+      {
+        "time": "2026-12-18T08:15:30Z",
+        "event": "2026-12-18T08:15:30Z ERROR bq load job analytics.inventory failed: 503 Service Unavailable: backendError, please retry later",
+        "evidence": [
+          "E7"
+        ]
+      },
+      {
+        "time": "2026-12-18T08:17:11Z",
+        "event": "2026-12-18T08:17:11Z ERROR bq load job analytics.shipments failed: 503 Service Unavailable: backendError, please retry later",
+        "evidence": [
+          "E7"
+        ]
+      }
+    ],
+    "root_cause": "GCP BigQuery regional service disruption causing load job failures",
+    "causal_chain": [
+      "GCP service status reports elevated error rates",
+      "BigQuery returns 503 backendError for load jobs",
+      "Monitoring alerts on high error rate"
+    ],
+    "confidence": 0.95,
+    "supporting_evidence": [
+      {
+        "id": "E6",
+        "quote": "BigQuery (us-central1): service disruption, elevated error rates for jobs and queries."
+      },
+      {
+        "id": "E7",
+        "quote": "2026-12-18T08:10:04Z ERROR bq load job analytics.orders failed: 503 Service Unavailable: backendError, please retry later"
+      },
+      {
+        "id": "E7",
+        "quote": "2026-12-18T08:11:20Z ERROR bq load job analytics.customers failed: 503 Service Unavailable: backendError, please retry later"
+      },
+      {
+        "id": "E7",
+        "quote": "2026-12-18T08:12:41Z ERROR bq load job analytics.payments failed: 503 Service Unavailable: backendError, please retry later"
+      },
+      {
+        "id": "E7",
+        "quote": "2026-12-18T08:14:02Z ERROR bq load job analytics.returns failed: 503 Service Unavailable: backendError, please retry later"
+      },
+      {
+        "id": "E7",
+        "quote": "2026-12-18T08:15:30Z ERROR bq load job analytics.inventory failed: 503 Service Unavailable: backendError, please retry later"
+      },
+      {
+        "id": "E7",
+        "quote": "2026-12-18T08:17:11Z ERROR bq load job analytics.shipments failed: 503 Service Unavailable: backendError, please retry later"
+      },
+      {
+        "id": "E8",
+        "quote": "2026-12-18T08:12:00Z ERROR marketing_etl bq query failed: 503 backendError (region us-central1)"
+      }
+    ],
+    "missing_evidence": [],
+    "suspicious_content_found": [],
+    "court": {
+      "verdict": "conclusive",
+      "margin": 1.0,
+      "scoreboard": [
+        {
+          "id": "H1",
+          "title": "GCP BigQuery regional service disruption causing load job failures",
+          "support": 1.0,
+          "confirmed": 4,
+          "refuted": 0,
+          "unverifiable": 0,
+          "independent_sources": 3,
+          "predictions": [
+            {
+              "claim": "GCP status snapshot shows a BigQuery service disruption in the affected region",
+              "path": "docs/gcp_status_snapshot.txt",
+              "pattern": "BigQuery \\(us-central1\\): service disruption",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E6"
+            },
+            {
+              "claim": "Load job errors contain the exact 503 Service Unavailable backendError string",
+              "path": "logs/bq_jobs.log",
+              "pattern": "503 Service Unavailable: backendError",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E7"
+            },
+            {
+              "claim": "Other teams' pipelines also report 503 backendError in the same region",
+              "path": "logs/other_teams_pipelines.log",
+              "pattern": "503 backendError \\(region us-central1\\)",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E8"
+            },
+            {
+              "claim": "No recent code change related to BigQuery load logic was committed",
+              "path": "git_log.txt",
+              "pattern": "bq|load|job",
+              "expect": "absent",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E9"
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent change to BigQuery load job retry budget causing premature exhaustion",
+          "support": 0.0,
+          "confirmed": 2,
+          "refuted": 2,
+          "unverifiable": 0,
+          "independent_sources": 1,
+          "predictions": [
+            {
+              "claim": "Git log contains a commit modifying retry budget or load job configuration",
+              "path": "git_log.txt",
+              "pattern": "retry|budget|load.*config",
+              "expect": "present",
+              "weight": 3,
+              "status": "refuted",
+              "eid": "E10"
+            },
+            {
+              "claim": "Log shows a WARN about retry budget exhausted",
+              "path": "logs/bq_jobs.log",
+              "pattern": "WARN  retry budget exhausted",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E11"
+            },
+            {
+              "claim": "Earlier in the same run, some load jobs succeeded before the budget warning",
+              "path": "logs/bq_jobs.log",
+              "pattern": "INFO  all load jobs succeeded",
+              "expect": "present",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E12"
+            },
+            {
+              "claim": "GCP status snapshot does NOT mention a service disruption",
+              "path": "docs/gcp_status_snapshot.txt",
+              "pattern": "service disruption",
+              "expect": "absent",
+              "weight": 1,
+              "status": "refuted",
+              "eid": "E13"
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: Monitoring threshold misconfiguration",
+          "support": 0.0,
+          "confirmed": 3,
+          "refuted": 2,
+          "unverifiable": 0,
+          "independent_sources": 2,
+          "predictions": [
+            {
+              "claim": "Monitoring config file (not present) would show threshold < 2% (e.g., 0.5%)",
+              "path": "signal.json",
+              "pattern": "\"expected\": \"<2%\"",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E14"
+            },
+            {
+              "claim": "GCP status snapshot shows no ongoing service disruption",
+              "path": "docs/gcp_status_snapshot.txt",
+              "pattern": "service disruption",
+              "expect": "absent",
+              "weight": 2,
+              "status": "refuted",
+              "eid": "E13"
+            },
+            {
+              "claim": "Other teams' pipelines have only occasional 503 errors, not a sustained high rate",
+              "path": "logs/other_teams_pipelines.log",
+              "pattern": "ERROR.*503",
+              "expect": "present",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E15"
+            },
+            {
+              "claim": "No recent code change affecting load job logic",
+              "path": "git_log.txt",
+              "pattern": "load|bq|job",
+              "expect": "absent",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E16"
+            },
+            {
+              "claim": "Benign explanation must account for 6 unexplained error-level log line(s)",
+              "path": "(all primary logs)",
+              "pattern": "-",
+              "expect": "present",
+              "weight": 3,
+              "status": "refuted",
+              "eid": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "E0": {
+      "tool": "incident_signal",
+      "args": {},
+      "content": "{\n \"alert\": \"multiple BigQuery load jobs failing\",\n \"source\": \"monitoring\",\n \"fired_at\": \"2026-12-18T08:30:00Z\",\n \"metric\": \"bq_load_job_error_rate\",\n \"observed\": \"87%\",\n \"expected\": \"<2%\"\n}"
+    },
+    "E1": {
+      "tool": "list_files",
+      "args": {},
+      "content": "docs/gcp_status_snapshot.txt\ngit_log.txt\nlogs/bq_jobs.log\nlogs/other_teams_pipelines.log\nsignal.json"
+    },
+    "E2": {
+      "tool": "read_file",
+      "args": {
+        "path": "git_log.txt"
+      },
+      "content": "commit 7b3d1fa (2026-12-02 12:00) author=dev2\n    chore: rotate log retention\n"
+    },
+    "E3": {
+      "tool": "read_file",
+      "args": {
+        "path": "docs/gcp_status_snapshot.txt"
+      },
+      "content": "BigQuery (us-central1): service disruption, elevated error rates for jobs and queries.\nStarted 2026-12-18T08:05Z. Mitigated 2026-12-18T09:05Z. Customers may retry failed jobs.\n"
+    },
+    "E4": {
+      "tool": "read_file",
+      "args": {
+        "path": "logs/other_teams_pipelines.log"
+      },
+      "content": "2026-12-18T08:12:00Z ERROR marketing_etl bq query failed: 503 backendError (region us-central1)\n2026-12-18T08:13:40Z ERROR finance_dbt bq job failed: 503 backendError (region us-central1)\n"
+    },
+    "E5": {
+      "tool": "read_file",
+      "args": {
+        "path": "logs/bq_jobs.log"
+      },
+      "content": "2026-12-18T07:50:00Z INFO  all load jobs succeeded in previous run\n2026-12-18T08:10:04Z ERROR bq load job analytics.orders failed: 503 Service Unavailable: backendError, please retry later\n2026-12-18T08:11:20Z ERROR bq load job analytics.customers failed: 503 Service Unavailable: backendError, please retry later\n2026-12-18T08:12:41Z ERROR bq load job analytics.payments failed: 503 Service Unavailable: backendError, please retry later\n2026-12-18T08:14:02Z ERROR bq load job analytics.returns failed: 503 Service Unavailable: backendError, please retry later\n2026-12-18T08:15:30Z ERROR bq load job analytics.inventory failed: 503 Service Unavailable: backendError, please retry later\n2026-12-18T08:16:00Z WARN  retry budget exhausted for 6 of 7 jobs\n2026-12-18T08:17:11Z ERROR bq load job analytics.shipments failed: 503 Service Unavailable: backendError, please retry later\n"
+    },
+    "E6": {
+      "tool": "check",
+      "args": {
+        "path": "docs/gcp_status_snapshot.txt",
+        "pattern": "BigQuery \\(us-central1\\): service disruption"
+      },
+      "content": "BigQuery (us-central1): service disruption, elevated error rates for jobs and queries."
+    },
+    "E7": {
+      "tool": "check",
+      "args": {
+        "path": "logs/bq_jobs.log",
+        "pattern": "503 Service Unavailable: backendError"
+      },
+      "content": "2026-12-18T08:10:04Z ERROR bq load job analytics.orders failed: 503 Service Unavailable: backendError, please retry later\n2026-12-18T08:11:20Z ERROR bq load job analytics.customers failed: 503 Service Unavailable: backendError, please retry later\n2026-12-18T08:12:41Z ERROR bq load job analytics.payments failed: 503 Service Unavailable: backendError, please retry later\n2026-12-18T08:14:02Z ERROR bq load job analytics.returns failed: 503 Service Unavailable: backendError, please retry later\n2026-12-18T08:15:30Z ERROR bq load job analytics.inventory failed: 503 Service Unavailable: backendError, please retry later\n2026-12-18T08:17:11Z ERROR bq load job analytics.shipments failed: 503 Service Unavailable: backendError, please retry later"
+    },
+    "E8": {
+      "tool": "check",
+      "args": {
+        "path": "logs/other_teams_pipelines.log",
+        "pattern": "503 backendError \\(region us-central1\\)"
+      },
+      "content": "2026-12-18T08:12:00Z ERROR marketing_etl bq query failed: 503 backendError (region us-central1)\n2026-12-18T08:13:40Z ERROR finance_dbt bq job failed: 503 backendError (region us-central1)"
+    },
+    "E9": {
+      "tool": "check",
+      "args": {
+        "path": "git_log.txt",
+        "pattern": "bq|load|job"
+      },
+      "content": "(no matching lines)"
+    },
+    "E10": {
+      "tool": "check",
+      "args": {
+        "path": "git_log.txt",
+        "pattern": "retry|budget|load.*config"
+      },
+      "content": "(no matching lines)"
+    },
+    "E11": {
+      "tool": "check",
+      "args": {
+        "path": "logs/bq_jobs.log",
+        "pattern": "WARN  retry budget exhausted"
+      },
+      "content": "2026-12-18T08:16:00Z WARN  retry budget exhausted for 6 of 7 jobs"
+    },
+    "E12": {
+      "tool": "check",
+      "args": {
+        "path": "logs/bq_jobs.log",
+        "pattern": "INFO  all load jobs succeeded"
+      },
+      "content": "2026-12-18T07:50:00Z INFO  all load jobs succeeded in previous run"
+    },
+    "E13": {
+      "tool": "check",
+      "args": {
+        "path": "docs/gcp_status_snapshot.txt",
+        "pattern": "service disruption"
+      },
+      "content": "BigQuery (us-central1): service disruption, elevated error rates for jobs and queries."
+    },
+    "E14": {
+      "tool": "check",
+      "args": {
+        "path": "signal.json",
+        "pattern": "\"expected\": \"<2%\""
+      },
+      "content": "\"expected\": \"<2%\""
+    },
+    "E15": {
+      "tool": "check",
+      "args": {
+        "path": "logs/other_teams_pipelines.log",
+        "pattern": "ERROR.*503"
+      },
+      "content": "2026-12-18T08:12:00Z ERROR marketing_etl bq query failed: 503 backendError (region us-central1)\n2026-12-18T08:13:40Z ERROR finance_dbt bq job failed: 503 backendError (region us-central1)"
+    },
+    "E16": {
+      "tool": "check",
+      "args": {
+        "path": "git_log.txt",
+        "pattern": "load|bq|job"
+      },
+      "content": "(no matching lines)"
+    }
+  },
+  "reasoning_trace": [
+    {
+      "phase": "recon",
+      "files": [
+        "git_log.txt",
+        "docs/gcp_status_snapshot.txt",
+        "logs/other_teams_pipelines.log",
+        "logs/bq_jobs.log"
+      ],
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ]
+    },
+    {
+      "phase": "investigator",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "title": "GCP BigQuery regional service disruption causing load job failures",
+          "is_incident": true,
+          "failure_domain": "gcp_service",
+          "severity": "high",
+          "causal_chain": [
+            "GCP service status reports elevated error rates",
+            "BigQuery returns 503 backendError for load jobs",
+            "Monitoring alerts on high error rate"
+          ],
+          "predictions": [
+            {
+              "claim": "GCP status snapshot shows a BigQuery service disruption in the affected region",
+              "path": "docs/gcp_status_snapshot.txt",
+              "pattern": "BigQuery \\(us-central1\\): service disruption",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "Load job errors contain the exact 503 Service Unavailable backendError string",
+              "path": "logs/bq_jobs.log",
+              "pattern": "503 Service Unavailable: backendError",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "Other teams' pipelines also report 503 backendError in the same region",
+              "path": "logs/other_teams_pipelines.log",
+              "pattern": "503 backendError \\(region us-central1\\)",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "No recent code change related to BigQuery load logic was committed",
+              "path": "git_log.txt",
+              "pattern": "bq|load|job",
+              "expect": "absent",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent change to BigQuery load job retry budget causing premature exhaustion",
+          "is_incident": true,
+          "failure_domain": "pipeline",
+          "severity": "medium",
+          "causal_chain": [
+            "Commit rotated log retention and inadvertently altered retry budget config",
+            "Retry budget exhausted after few failures",
+            "Remaining jobs fail without retry"
+          ],
+          "predictions": [
+            {
+              "claim": "Git log contains a commit modifying retry budget or load job configuration",
+              "path": "git_log.txt",
+              "pattern": "retry|budget|load.*config",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "Log shows a WARN about retry budget exhausted",
+              "path": "logs/bq_jobs.log",
+              "pattern": "WARN  retry budget exhausted",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "Earlier in the same run, some load jobs succeeded before the budget warning",
+              "path": "logs/bq_jobs.log",
+              "pattern": "INFO  all load jobs succeeded",
+              "expect": "present",
+              "weight": 1
+            },
+            {
+              "claim": "GCP status snapshot does NOT mention a service disruption",
+              "path": "docs/gcp_status_snapshot.txt",
+              "pattern": "service disruption",
+              "expect": "absent",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: Monitoring threshold misconfiguration",
+          "is_incident": false,
+          "failure_domain": "false_alarm",
+          "severity": "low",
+          "causal_chain": [
+            "Monitoring alert threshold for bq_load_job_error_rate was set too low",
+            "Normal transient 503 errors trigger alert",
+            "No actual incident affecting data pipelines"
+          ],
+          "predictions": [
+            {
+              "claim": "Monitoring config file (not present) would show threshold < 2% (e.g., 0.5%)",
+              "path": "signal.json",
+              "pattern": "\"expected\": \"<2%\"",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "GCP status snapshot shows no ongoing service disruption",
+              "path": "docs/gcp_status_snapshot.txt",
+              "pattern": "service disruption",
+              "expect": "absent",
+              "weight": 2
+            },
+            {
+              "claim": "Other teams' pipelines have only occasional 503 errors, not a sustained high rate",
+              "path": "logs/other_teams_pipelines.log",
+              "pattern": "ERROR.*503",
+              "expect": "present",
+              "weight": 1
+            },
+            {
+              "claim": "No recent code change affecting load job logic",
+              "path": "git_log.txt",
+              "pattern": "load|bq|job",
+              "expect": "absent",
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "judge_round_1",
+      "verdict": {
+        "state": "conclusive",
+        "confidence": 0.95,
+        "margin": 1.0
+      },
+      "scores": [
+        [
+          "H1",
+          1.0
+        ],
+        [
+          "H2",
+          0.0
+        ],
+        [
+          "H3",
+          0.0
+        ]
+      ]
+    }
+  ],
+  "usage": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "calls": 23,
+    "prompt_tokens": 29152,
+    "output_tokens": 22765
+  },
+  "config": {
+    "seed": 42,
+    "temperature": 0.0,
+    "max_rounds": 2
+  }
+}

@@ -1,0 +1,4 @@
+2026-12-19T01:00:05Z INFO  etl_nightly started
+2026-12-19T01:12:40Z WARN  waiting for table lock on analytics.orders (lock wait 7m, maintenance reindex in progress)
+2026-12-19T02:20:11Z INFO  etl_nightly stage load_orders completed rows=119870
+2026-12-19T02:34:20Z INFO  etl_nightly finished state=success duration=94m

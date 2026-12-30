@@ -1,0 +1,4 @@
+commit 9d2e7f1 (2026-12-18 06:20) author=dev2
+    perf: raise ingest max_concurrency from 8 to 32 to speed up backfill
+commit 51c0ab3 (2026-12-12 09:41) author=dev1
+    chore: bump pandas to 2.2.3

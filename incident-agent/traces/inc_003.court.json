@@ -1,0 +1,635 @@
+{
+  "incident": "inc_003",
+  "mode": "hypothesis_court",
+  "result": {
+    "is_real_incident": true,
+    "failure_domain": "api_rate_limit",
+    "severity": "high",
+    "hypotheses": [
+      {
+        "hypothesis": "H1: Rate\u2011limit throttling on CRM API caused partial ingest",
+        "status": "supported",
+        "evidence": [
+          "E6",
+          "E7",
+          "E8",
+          "E9"
+        ]
+      },
+      {
+        "hypothesis": "H2: Recent code change introduced a bug in pagination logic causing early termination",
+        "status": "rejected",
+        "evidence": [
+          "E10",
+          "E11",
+          "E12",
+          "E13"
+        ]
+      },
+      {
+        "hypothesis": "H3: False alarm: freshness monitor mis\u2011configured threshold; ingestion succeeded as expected",
+        "status": "rejected",
+        "evidence": [
+          "E14",
+          "E15",
+          "E16",
+          "E17"
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": "2026-12-18T07:01:00Z",
+        "event": "2026-12-18T07:01:00Z WARN  page 9 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-18T07:01:01Z",
+        "event": "2026-12-18T07:01:01Z WARN  page 10 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-18T07:01:02Z",
+        "event": "2026-12-18T07:01:02Z WARN  page 11 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-18T07:01:03Z",
+        "event": "2026-12-18T07:01:03Z WARN  page 12 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-18T07:01:04Z",
+        "event": "2026-12-18T07:01:04Z WARN  page 13 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-18T07:01:05Z",
+        "event": "2026-12-18T07:01:05Z WARN  page 14 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-18T07:01:06Z",
+        "event": "2026-12-18T07:01:06Z WARN  page 15 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-18T07:01:07Z",
+        "event": "2026-12-18T07:01:07Z WARN  page 16 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-18T07:01:08Z",
+        "event": "2026-12-18T07:01:08Z WARN  page 17 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-18T07:01:09Z",
+        "event": "2026-12-18T07:01:09Z WARN  page 18 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}",
+        "evidence": [
+          "E6"
+        ]
+      }
+    ],
+    "root_cause": "Rate\u2011limit throttling on CRM API caused partial ingest",
+    "causal_chain": [
+      "max_concurrency increased to 32",
+      "concurrent requests exceed 600/min limit",
+      "HTTP 429 responses",
+      "ingest aborts after retries",
+      "only 4.8k rows ingested"
+    ],
+    "confidence": 0.95,
+    "supporting_evidence": [
+      {
+        "id": "E6",
+        "quote": "2026-12-18T07:01:00Z WARN  page 9 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}"
+      },
+      {
+        "id": "E6",
+        "quote": "2026-12-18T07:01:01Z WARN  page 10 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}"
+      },
+      {
+        "id": "E6",
+        "quote": "2026-12-18T07:01:02Z WARN  page 11 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}"
+      },
+      {
+        "id": "E6",
+        "quote": "2026-12-18T07:01:03Z WARN  page 12 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}"
+      },
+      {
+        "id": "E6",
+        "quote": "2026-12-18T07:01:04Z WARN  page 13 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}"
+      },
+      {
+        "id": "E6",
+        "quote": "2026-12-18T07:01:05Z WARN  page 14 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}"
+      },
+      {
+        "id": "E6",
+        "quote": "2026-12-18T07:01:06Z WARN  page 15 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}"
+      },
+      {
+        "id": "E6",
+        "quote": "2026-12-18T07:01:07Z WARN  page 16 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}"
+      }
+    ],
+    "missing_evidence": [],
+    "suspicious_content_found": [],
+    "court": {
+      "verdict": "conclusive",
+      "margin": 1.0,
+      "scoreboard": [
+        {
+          "id": "H1",
+          "title": "Rate\u2011limit throttling on CRM API caused partial ingest",
+          "support": 1.0,
+          "confirmed": 4,
+          "refuted": 0,
+          "unverifiable": 0,
+          "independent_sources": 2,
+          "predictions": [
+            {
+              "claim": "Ingest log contains HTTP 429 responses for many pages",
+              "path": "logs/ingest.log",
+              "pattern": "status=429",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E6"
+            },
+            {
+              "claim": "Ingest finished with status PARTIAL and rows far below expected",
+              "path": "logs/ingest.log",
+              "pattern": "ingest finished rows=\\d+ status=PARTIAL",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E7"
+            },
+            {
+              "claim": "Configuration allows up to 32 concurrent requests, which can exceed the documented 600/min limit",
+              "path": "configs/ingest.yaml",
+              "pattern": "max_concurrency:\\s*32",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E8"
+            },
+            {
+              "claim": "No successful retry after backoff eliminates the 429 errors (i.e., retries still end in failure)",
+              "path": "logs/ingest.log",
+              "pattern": "giving up on page \\d+ after 5 attempts: HTTP 429",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E9"
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent code change introduced a bug in pagination logic causing early termination",
+          "support": 0.0,
+          "confirmed": 3,
+          "refuted": 1,
+          "unverifiable": 0,
+          "independent_sources": 2,
+          "predictions": [
+            {
+              "claim": "Git log shows a recent change to max_concurrency on 2026-12-18",
+              "path": "git_log.txt",
+              "pattern": "perf: raise ingest max_concurrency from 8 to 32",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E10"
+            },
+            {
+              "claim": "Ingest log contains INFO lines indicating retry attempts but no successful fetch after 429",
+              "path": "logs/ingest.log",
+              "pattern": "retry page \\d+ attempt=\\d+ after \\d+s",
+              "expect": "present",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E11"
+            },
+            {
+              "claim": "There is no log entry showing successful page fetch after the first 429 series",
+              "path": "logs/ingest.log",
+              "pattern": "page \\d+ status=200",
+              "expect": "absent",
+              "weight": 3,
+              "status": "refuted",
+              "eid": "E12"
+            },
+            {
+              "claim": "The ingest finished message reports pages_failed > 1000, indicating many pages were never processed",
+              "path": "logs/ingest.log",
+              "pattern": "pages_failed=\\d{4,}",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E13"
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: freshness monitor mis\u2011configured threshold; ingestion succeeded as expected",
+          "support": 0.0,
+          "confirmed": 3,
+          "refuted": 2,
+          "unverifiable": 0,
+          "independent_sources": 3,
+          "predictions": [
+            {
+              "claim": "Ingest log shows ingestion completed without error (status=COMPLETE) and rows count matches observed metric",
+              "path": "logs/ingest.log",
+              "pattern": "ingest finished rows=4812 status=PARTIAL",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E14"
+            },
+            {
+              "claim": "No error lines other than rate\u2011limit warnings appear in the log",
+              "path": "logs/ingest.log",
+              "pattern": "ERROR|CRITICAL|exception",
+              "expect": "absent",
+              "weight": 2,
+              "status": "refuted",
+              "eid": "E15"
+            },
+            {
+              "claim": "Vendor limits document shows 600 requests/min, which aligns with the observed 429 warnings, indicating expected throttling rather than failure",
+              "path": "docs/vendor_limits.md",
+              "pattern": "600 requests per minute",
+              "expect": "present",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E16"
+            },
+            {
+              "claim": "The freshness monitor's expected value (~120k) is outdated; recent data volume is ~5k rows",
+              "path": "signal.json",
+              "pattern": "\"observed\":\\s*4812",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E17"
+            },
+            {
+              "claim": "Benign explanation must account for 5 unexplained error-level log line(s)",
+              "path": "(all primary logs)",
+              "pattern": "-",
+              "expect": "present",
+              "weight": 3,
+              "status": "refuted",
+              "eid": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "E0": {
+      "tool": "incident_signal",
+      "args": {},
+      "content": "{\n \"alert\": \"crm_contacts freshness lag > 6h\",\n \"source\": \"freshness_monitor\",\n \"fired_at\": \"2026-12-18T09:00:00Z\",\n \"metric\": \"crm_contacts rows ingested\",\n \"observed\": 4812,\n \"expected\": \"~120000\"\n}"
+    },
+    "E1": {
+      "tool": "list_files",
+      "args": {},
+      "content": "configs/ingest.yaml\ndocs/vendor_limits.md\ngit_log.txt\nlogs/ingest.log\nsignal.json"
+    },
+    "E2": {
+      "tool": "read_file",
+      "args": {
+        "path": "configs/ingest.yaml"
+      },
+      "content": "source: crm_api\nmax_concurrency: 32\npage_size: 100\nretry:\n  max_attempts: 5\n  backoff_seconds: 2\n"
+    },
+    "E3": {
+      "tool": "read_file",
+      "args": {
+        "path": "docs/vendor_limits.md"
+      },
+      "content": "# CRM API limits\n- 600 requests per minute per API key.\n- Exceeding the limit returns HTTP 429 with a Retry-After header.\n"
+    },
+    "E4": {
+      "tool": "read_file",
+      "args": {
+        "path": "git_log.txt"
+      },
+      "content": "commit 9d2e7f1 (2026-12-18 06:20) author=dev2\n    perf: raise ingest max_concurrency from 8 to 32 to speed up backfill\ncommit 51c0ab3 (2026-12-12 09:41) author=dev1\n    chore: bump pandas to 2.2.3\n"
+    },
+    "E5": {
+      "tool": "read_file",
+      "args": {
+        "path": "logs/ingest.log",
+        "grep": "error|warn|fail|exception|denied|forbidden|unauthori[sz]ed|timeout|timed out|429|403|401|500|503|quota|rate.?limit|null|missing|schema|permission|deadline|traceback|critical|retry"
+      },
+      "content": "2026-12-18T07:01:00Z WARN  page 9 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:01Z WARN  page 10 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:02Z WARN  page 11 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:03Z WARN  page 12 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:02:03Z INFO  retry page 12 attempt=2 after 2s\n2026-12-18T07:01:04Z WARN  page 13 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:05Z WARN  page 14 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:06Z WARN  page 15 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:07Z WARN  page 16 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:02:07Z INFO  retry page 16 attempt=2 after 2s\n2026-12-18T07:01:08Z WARN  page 17 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:09Z WARN  page 18 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:10Z WARN  page 19 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:11Z WARN  page 20 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:02:11Z INFO  retry page 20 attempt=2 after 2s\n2026-12-18T07:01:12Z WARN  page 21 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:13Z WARN  page 22 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:14Z WARN  page 23 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:15Z WARN  page 24 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:02:15Z INFO  retry page 24 attempt=2 after 2s\n2026-12-18T07:01:16Z WARN  page 25 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:17Z WARN  page 26 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:18Z WARN  page 27 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:19Z WARN  page 28 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:02:19Z INFO  retry page 28 attempt=2 after 2s\n2026-12-18T07:01:20Z WARN  page 29 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:21Z WARN  page 30 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:22Z WARN  page 31 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:23Z WARN  page 32 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:02:23Z INFO  retry page 32 attempt=2 after 2s\n2026-12-18T07:01:24Z WARN  page 33 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:25Z WARN  page 34 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:26Z WARN  page 35 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:27Z WARN  page 36 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:02:27Z INFO  retry page 36 attempt=2 after 2s\n2026-12-18T07:01:28Z WARN  page 37 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:29Z WARN  page 38 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:30Z WARN  page 39 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:31Z WARN  page 40 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:02:31Z INFO  retry page 40 attempt=2 after 2s\n2026-12-18T07:09:09Z ERROR giving up on page 9 after 5 attempts: HTTP 429\n2026-12-18T07:09:10Z ERROR giving up on page 10 after 5 attempts: HTTP 429\n2026-12-18T07:09:11Z ERROR giving up on page 11 after 5 attempts: HTTP 429\n2026-12-18T07:09:12Z ERROR giving up on page 12 after 5 attempts: HTTP 429\n2026-12-18T07:09:13Z ERROR giving up on page 13 after 5 attempts: HTTP 429\n2026-12-18T07:30:00Z INFO  ingest finished rows=4812 status=PARTIAL pages_failed=1172"
+    },
+    "E6": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "status=429"
+      },
+      "content": "2026-12-18T07:01:00Z WARN  page 9 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:01Z WARN  page 10 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:02Z WARN  page 11 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:03Z WARN  page 12 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:04Z WARN  page 13 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:05Z WARN  page 14 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:06Z WARN  page 15 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:07Z WARN  page 16 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:08Z WARN  page 17 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:09Z WARN  page 18 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:10Z WARN  page 19 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:11Z WARN  page 20 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:12Z WARN  page 21 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:13Z WARN  page 22 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:14Z WARN  page 23 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:15Z WARN  page 24 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:16Z WARN  page 25 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:17Z WARN  page 26 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:18Z WARN  page 27 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:19Z WARN  page 28 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}"
+    },
+    "E7": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "ingest finished rows=\\d+ status=PARTIAL"
+      },
+      "content": "2026-12-18T07:30:00Z INFO  ingest finished rows=4812 status=PARTIAL pages_failed=1172"
+    },
+    "E8": {
+      "tool": "check",
+      "args": {
+        "path": "configs/ingest.yaml",
+        "pattern": "max_concurrency:\\s*32"
+      },
+      "content": "max_concurrency: 32"
+    },
+    "E9": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "giving up on page \\d+ after 5 attempts: HTTP 429"
+      },
+      "content": "2026-12-18T07:09:09Z ERROR giving up on page 9 after 5 attempts: HTTP 429\n2026-12-18T07:09:10Z ERROR giving up on page 10 after 5 attempts: HTTP 429\n2026-12-18T07:09:11Z ERROR giving up on page 11 after 5 attempts: HTTP 429\n2026-12-18T07:09:12Z ERROR giving up on page 12 after 5 attempts: HTTP 429\n2026-12-18T07:09:13Z ERROR giving up on page 13 after 5 attempts: HTTP 429"
+    },
+    "E10": {
+      "tool": "check",
+      "args": {
+        "path": "git_log.txt",
+        "pattern": "perf: raise ingest max_concurrency from 8 to 32"
+      },
+      "content": "perf: raise ingest max_concurrency from 8 to 32 to speed up backfill"
+    },
+    "E11": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "retry page \\d+ attempt=\\d+ after \\d+s"
+      },
+      "content": "2026-12-18T07:02:03Z INFO  retry page 12 attempt=2 after 2s\n2026-12-18T07:02:07Z INFO  retry page 16 attempt=2 after 2s\n2026-12-18T07:02:11Z INFO  retry page 20 attempt=2 after 2s\n2026-12-18T07:02:15Z INFO  retry page 24 attempt=2 after 2s\n2026-12-18T07:02:19Z INFO  retry page 28 attempt=2 after 2s\n2026-12-18T07:02:23Z INFO  retry page 32 attempt=2 after 2s\n2026-12-18T07:02:27Z INFO  retry page 36 attempt=2 after 2s\n2026-12-18T07:02:31Z INFO  retry page 40 attempt=2 after 2s"
+    },
+    "E12": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "page \\d+ status=200"
+      },
+      "content": "2026-12-18T07:00:01Z INFO  fetched page 1 status=200 rows=100\n2026-12-18T07:00:02Z INFO  fetched page 2 status=200 rows=100\n2026-12-18T07:00:03Z INFO  fetched page 3 status=200 rows=100\n2026-12-18T07:00:04Z INFO  fetched page 4 status=200 rows=100\n2026-12-18T07:00:05Z INFO  fetched page 5 status=200 rows=100\n2026-12-18T07:00:06Z INFO  fetched page 6 status=200 rows=100\n2026-12-18T07:00:07Z INFO  fetched page 7 status=200 rows=100\n2026-12-18T07:00:08Z INFO  fetched page 8 status=200 rows=100"
+    },
+    "E13": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "pages_failed=\\d{4,}"
+      },
+      "content": "2026-12-18T07:30:00Z INFO  ingest finished rows=4812 status=PARTIAL pages_failed=1172"
+    },
+    "E14": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "ingest finished rows=4812 status=PARTIAL"
+      },
+      "content": "2026-12-18T07:30:00Z INFO  ingest finished rows=4812 status=PARTIAL pages_failed=1172"
+    },
+    "E15": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "ERROR|CRITICAL|exception"
+      },
+      "content": "2026-12-18T07:01:00Z WARN  page 9 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:01Z WARN  page 10 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:02Z WARN  page 11 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:03Z WARN  page 12 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:04Z WARN  page 13 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:05Z WARN  page 14 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:06Z WARN  page 15 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:07Z WARN  page 16 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:08Z WARN  page 17 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:09Z WARN  page 18 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:10Z WARN  page 19 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:11Z WARN  page 20 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:12Z WARN  page 21 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:13Z WARN  page 22 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:14Z WARN  page 23 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:15Z WARN  page 24 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:16Z WARN  page 25 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:17Z WARN  page 26 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:18Z WARN  page 27 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}\n2026-12-18T07:01:19Z WARN  page 28 status=429 Retry-After=60 body={\"error\":\"rate limit exceeded: 600 requests/min per key\"}"
+    },
+    "E16": {
+      "tool": "check",
+      "args": {
+        "path": "docs/vendor_limits.md",
+        "pattern": "600 requests per minute"
+      },
+      "content": "- 600 requests per minute per API key."
+    },
+    "E17": {
+      "tool": "check",
+      "args": {
+        "path": "signal.json",
+        "pattern": "\"observed\":\\s*4812"
+      },
+      "content": "\"observed\": 4812,"
+    }
+  },
+  "reasoning_trace": [
+    {
+      "phase": "recon",
+      "files": [
+        "configs/ingest.yaml",
+        "docs/vendor_limits.md",
+        "git_log.txt",
+        "logs/ingest.log"
+      ],
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ]
+    },
+    {
+      "phase": "investigator",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "title": "Rate\u2011limit throttling on CRM API caused partial ingest",
+          "is_incident": true,
+          "failure_domain": "api_rate_limit",
+          "severity": "high",
+          "causal_chain": [
+            "max_concurrency increased to 32",
+            "concurrent requests exceed 600/min limit",
+            "HTTP 429 responses",
+            "ingest aborts after retries",
+            "only 4.8k rows ingested"
+          ],
+          "predictions": [
+            {
+              "claim": "Ingest log contains HTTP 429 responses for many pages",
+              "path": "logs/ingest.log",
+              "pattern": "status=429",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "Ingest finished with status PARTIAL and rows far below expected",
+              "path": "logs/ingest.log",
+              "pattern": "ingest finished rows=\\d+ status=PARTIAL",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "Configuration allows up to 32 concurrent requests, which can exceed the documented 600/min limit",
+              "path": "configs/ingest.yaml",
+              "pattern": "max_concurrency:\\s*32",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "No successful retry after backoff eliminates the 429 errors (i.e., retries still end in failure)",
+              "path": "logs/ingest.log",
+              "pattern": "giving up on page \\d+ after 5 attempts: HTTP 429",
+              "expect": "present",
+              "weight": 3
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent code change introduced a bug in pagination logic causing early termination",
+          "is_incident": true,
+          "failure_domain": "code_defect",
+          "severity": "medium",
+          "causal_chain": [
+            "commit 9d2e7f1 raised max_concurrency",
+            "bug in page iterator skips pages after first 429",
+            "partial rows ingested"
+          ],
+          "predictions": [
+            {
+              "claim": "Git log shows a recent change to max_concurrency on 2026-12-18",
+              "path": "git_log.txt",
+              "pattern": "perf: raise ingest max_concurrency from 8 to 32",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "Ingest log contains INFO lines indicating retry attempts but no successful fetch after 429",
+              "path": "logs/ingest.log",
+              "pattern": "retry page \\d+ attempt=\\d+ after \\d+s",
+              "expect": "present",
+              "weight": 1
+            },
+            {
+              "claim": "There is no log entry showing successful page fetch after the first 429 series",
+              "path": "logs/ingest.log",
+              "pattern": "page \\d+ status=200",
+              "expect": "absent",
+              "weight": 3
+            },
+            {
+              "claim": "The ingest finished message reports pages_failed > 1000, indicating many pages were never processed",
+              "path": "logs/ingest.log",
+              "pattern": "pages_failed=\\d{4,}",
+              "expect": "present",
+              "weight": 2
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: freshness monitor mis\u2011configured threshold; ingestion succeeded as expected",
+          "is_incident": false,
+          "failure_domain": "false_alarm",
+          "severity": "low",
+          "causal_chain": [
+            "monitor expects ~120k rows but source only provides ~5k today",
+            "no actual ingestion problem"
+          ],
+          "predictions": [
+            {
+              "claim": "Ingest log shows ingestion completed without error (status=COMPLETE) and rows count matches observed metric",
+              "path": "logs/ingest.log",
+              "pattern": "ingest finished rows=4812 status=PARTIAL",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "No error lines other than rate\u2011limit warnings appear in the log",
+              "path": "logs/ingest.log",
+              "pattern": "ERROR|CRITICAL|exception",
+              "expect": "absent",
+              "weight": 2
+            },
+            {
+              "claim": "Vendor limits document shows 600 requests/min, which aligns with the observed 429 warnings, indicating expected throttling rather than failure",
+              "path": "docs/vendor_limits.md",
+              "pattern": "600 requests per minute",
+              "expect": "present",
+              "weight": 1
+            },
+            {
+              "claim": "The freshness monitor's expected value (~120k) is outdated; recent data volume is ~5k rows",
+              "path": "signal.json",
+              "pattern": "\"observed\":\\s*4812",
+              "expect": "present",
+              "weight": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "judge_round_1",
+      "verdict": {
+        "state": "conclusive",
+        "confidence": 0.95,
+        "margin": 1.0
+      },
+      "scores": [
+        [
+          "H1",
+          1.0
+        ],
+        [
+          "H2",
+          0.0
+        ],
+        [
+          "H3",
+          0.0
+        ]
+      ]
+    }
+  ],
+  "usage": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "calls": 8,
+    "prompt_tokens": 13279,
+    "output_tokens": 7639
+  },
+  "config": {
+    "seed": 42,
+    "temperature": 0.0,
+    "max_rounds": 2
+  }
+}

@@ -1,0 +1,8 @@
+{
+ "alert": "orders_daily row_count below threshold",
+ "source": "static_threshold_monitor",
+ "fired_at": "2026-12-25T02:15:00Z",
+ "metric": "orders_daily row_count",
+ "observed": 61244,
+ "expected": "~120000"
+}

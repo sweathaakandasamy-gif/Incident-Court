@@ -1,0 +1,4 @@
+monitor: orders_daily_row_count
+threshold:
+  row_count_min: 100000
+holiday_aware: false

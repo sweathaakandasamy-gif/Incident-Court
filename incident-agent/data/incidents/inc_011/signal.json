@@ -1,0 +1,8 @@
+{
+ "alert": "checkout error rate elevated",
+ "source": "apm",
+ "fired_at": "2026-12-18T14:00:00Z",
+ "metric": "checkout_5xx_rate",
+ "observed": "12%",
+ "expected": "<0.5%"
+}

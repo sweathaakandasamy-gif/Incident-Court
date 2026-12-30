@@ -1,0 +1,4 @@
+2026-12-25T01:00:02Z INFO  ingest_orders completed rows=61244 status=SUCCESS
+2026-12-25T01:04:10Z INFO  transform_orders completed rows_in=61244 rows_out=61244
+2026-12-25T01:05:31Z INFO  load_bq completed rows_written=61244
+2026-12-25T01:05:32Z INFO  dag_orders_daily finished state=success duration=312s

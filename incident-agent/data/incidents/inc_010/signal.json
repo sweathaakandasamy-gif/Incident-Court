@@ -1,0 +1,8 @@
+{
+ "alert": "ingest_orders cannot reach source database",
+ "source": "airflow",
+ "fired_at": "2026-12-18T12:20:00Z",
+ "metric": "ingest_orders task state",
+ "observed": "failed",
+ "expected": "success"
+}

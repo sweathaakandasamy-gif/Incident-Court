@@ -1,0 +1,2 @@
+{"alert": "dag_orders_daily failed 3 consecutive runs", "source": "airflow", "fired_at": "2026-12-18T02:15:00Z",
+ "metric": "orders_daily row_count", "observed": 0, "expected": "~120000", "owner_email": "oncall@example.com"}

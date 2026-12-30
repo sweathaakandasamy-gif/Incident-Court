@@ -1,0 +1,8 @@
+{
+ "alert": "multiple BigQuery load jobs failing",
+ "source": "monitoring",
+ "fired_at": "2026-12-18T08:30:00Z",
+ "metric": "bq_load_job_error_rate",
+ "observed": "87%",
+ "expected": "<2%"
+}

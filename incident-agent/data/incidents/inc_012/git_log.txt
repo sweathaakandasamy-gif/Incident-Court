@@ -1,0 +1,2 @@
+commit 3ae91c5 (2026-12-16 15:00) author=dev1
+    ops: schedule reindex window MW-2231

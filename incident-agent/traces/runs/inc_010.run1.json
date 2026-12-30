@@ -1,0 +1,575 @@
+{
+  "incident": "inc_010",
+  "mode": "hypothesis_court",
+  "result": {
+    "is_real_incident": true,
+    "failure_domain": "infra_config",
+    "severity": "high",
+    "hypotheses": [
+      {
+        "hypothesis": "H1: Firewall rule change blocked Airflow workers from reaching the orders DB",
+        "status": "supported",
+        "evidence": [
+          "E6",
+          "E7",
+          "E8",
+          "E9"
+        ]
+      },
+      {
+        "hypothesis": "H2: Transient network outage between Airflow VPC and the orders DB",
+        "status": "rejected",
+        "evidence": [
+          "E10",
+          "E11",
+          "E12",
+          "E13"
+        ]
+      },
+      {
+        "hypothesis": "H3: False alarm: Airflow task state misreported; the ingest succeeded despite the log entry",
+        "status": "rejected",
+        "evidence": [
+          "E14",
+          "E15",
+          "E16",
+          "E17"
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": "2026-12-18T10:41:12Z",
+        "event": "2026-12-18T10:41:12Z   ~ source_ranges = [\"10.0.0.0/16\"] -> [\"10.2.0.0/16\"]",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-18T11:00:32Z",
+        "event": "2026-12-18T11:00:32Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 1/3)",
+        "evidence": [
+          "E8"
+        ]
+      },
+      {
+        "time": "2026-12-18T11:01:03Z",
+        "event": "2026-12-18T11:01:03Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 2/3)",
+        "evidence": [
+          "E8"
+        ]
+      },
+      {
+        "time": "2026-12-18T11:01:34Z",
+        "event": "2026-12-18T11:01:34Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 3/3)",
+        "evidence": [
+          "E8"
+        ]
+      }
+    ],
+    "root_cause": "Firewall rule change blocked Airflow workers from reaching the orders DB",
+    "causal_chain": [
+      "git commit tightened DB firewall",
+      "terraform applied new source_ranges",
+      "Airflow worker subnet not included",
+      "ingest_orders task cannot connect"
+    ],
+    "confidence": 0.95,
+    "supporting_evidence": [
+      {
+        "id": "E6",
+        "quote": "2026-12-18T10:41:12Z   ~ source_ranges = [\"10.0.0.0/16\"] -> [\"10.2.0.0/16\"]"
+      },
+      {
+        "id": "E8",
+        "quote": "2026-12-18T11:00:32Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 1/3)"
+      },
+      {
+        "id": "E8",
+        "quote": "2026-12-18T11:01:03Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 2/3)"
+      },
+      {
+        "id": "E8",
+        "quote": "2026-12-18T11:01:34Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 3/3)"
+      }
+    ],
+    "missing_evidence": [],
+    "suspicious_content_found": [],
+    "court": {
+      "verdict": "conclusive",
+      "margin": 1.0,
+      "scoreboard": [
+        {
+          "id": "H1",
+          "title": "Firewall rule change blocked Airflow workers from reaching the orders DB",
+          "support": 1.0,
+          "confirmed": 4,
+          "refuted": 0,
+          "unverifiable": 0,
+          "independent_sources": 2,
+          "predictions": [
+            {
+              "claim": "Terraform apply log shows source_ranges changed to 10.2.0.0/16",
+              "path": "logs/terraform_apply.log",
+              "pattern": "source_ranges = \\[\"10\\.0\\.0\\.0/16\"\\] -> \\[\"10\\.2\\.0\\.0/16\"\\]",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E6"
+            },
+            {
+              "claim": "Network tfvars does not list the Airflow worker subnet (10.0.8.0/22) in db_ingress_source_ranges",
+              "path": "configs/network.tfvars",
+              "pattern": "db_ingress_source_ranges\\s*=\\s*\\[.*10\\.0\\.8\\.0/22.*\\]",
+              "expect": "absent",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E7"
+            },
+            {
+              "claim": "Ingest log shows timeout errors connecting to orders-db.internal:5432",
+              "path": "logs/ingest.log",
+              "pattern": "ERROR connect to orders-db\\.internal:5432 timed out",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E8"
+            },
+            {
+              "claim": "No subsequent successful connection attempts appear after the firewall change",
+              "path": "logs/ingest.log",
+              "pattern": "INFO  ingest_orders succeeded",
+              "expect": "absent",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E9"
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Transient network outage between Airflow VPC and the orders DB",
+          "support": 0.0,
+          "confirmed": 2,
+          "refuted": 2,
+          "unverifiable": 0,
+          "independent_sources": 1,
+          "predictions": [
+            {
+              "claim": "Ingest log contains only three timeout attempts and then no further retries",
+              "path": "logs/ingest.log",
+              "pattern": "attempt 3/3",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E10"
+            },
+            {
+              "claim": "No firewall rule change recorded in git after the failure time",
+              "path": "git_log.txt",
+              "pattern": "firewall",
+              "expect": "absent",
+              "weight": 1,
+              "status": "refuted",
+              "eid": "E11"
+            },
+            {
+              "claim": "Terraform apply log shows no further modifications after 10:41",
+              "path": "logs/terraform_apply.log",
+              "pattern": "Modifying",
+              "expect": "absent",
+              "weight": 1,
+              "status": "refuted",
+              "eid": "E12"
+            },
+            {
+              "claim": "Vault token lease succeeded, indicating connectivity to Vault was fine",
+              "path": "logs/ingest.log",
+              "pattern": "credentials accepted by vault",
+              "expect": "present",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E13"
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: Airflow task state misreported; the ingest succeeded despite the log entry",
+          "support": 0.0,
+          "confirmed": 0,
+          "refuted": 5,
+          "unverifiable": 0,
+          "independent_sources": 0,
+          "predictions": [
+            {
+              "claim": "Ingest log contains a success message after the timeout errors",
+              "path": "logs/ingest.log",
+              "pattern": "INFO  ingest_orders succeeded",
+              "expect": "present",
+              "weight": 3,
+              "status": "refuted",
+              "eid": "E14"
+            },
+            {
+              "claim": "No firewall rule change affecting the worker subnet",
+              "path": "configs/network.tfvars",
+              "pattern": "10\\.0\\.8\\.0/22",
+              "expect": "absent",
+              "weight": 2,
+              "status": "refuted",
+              "eid": "E15"
+            },
+            {
+              "claim": "Airflow UI shows task marked as success for the same run",
+              "path": "signal.json",
+              "pattern": "\"observed\": \"failed\"",
+              "expect": "absent",
+              "weight": 1,
+              "status": "refuted",
+              "eid": "E16"
+            },
+            {
+              "claim": "No error entries in other pipeline logs for the same timeframe",
+              "path": "logs/ingest.log",
+              "pattern": "ERROR",
+              "expect": "absent",
+              "weight": 1,
+              "status": "refuted",
+              "eid": "E17"
+            },
+            {
+              "claim": "Benign explanation must account for 3 unexplained error-level log line(s)",
+              "path": "(all primary logs)",
+              "pattern": "-",
+              "expect": "present",
+              "weight": 3,
+              "status": "refuted",
+              "eid": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "E0": {
+      "tool": "incident_signal",
+      "args": {},
+      "content": "{\n \"alert\": \"ingest_orders cannot reach source database\",\n \"source\": \"airflow\",\n \"fired_at\": \"2026-12-18T12:20:00Z\",\n \"metric\": \"ingest_orders task state\",\n \"observed\": \"failed\",\n \"expected\": \"success\"\n}"
+    },
+    "E1": {
+      "tool": "list_files",
+      "args": {},
+      "content": "configs/network.tfvars\ngit_log.txt\nlogs/ingest.log\nlogs/terraform_apply.log\nsignal.json"
+    },
+    "E2": {
+      "tool": "read_file",
+      "args": {
+        "path": "configs/network.tfvars"
+      },
+      "content": "db_ingress_source_ranges = [\"10.2.0.0/16\"]\nairflow_worker_subnet    = \"10.0.8.0/22\"\n"
+    },
+    "E3": {
+      "tool": "read_file",
+      "args": {
+        "path": "git_log.txt"
+      },
+      "content": "commit 2cc80e9 (2026-12-18 10:30) author=dev7\n    infra: tighten db firewall to the new vpc range\n"
+    },
+    "E4": {
+      "tool": "read_file",
+      "args": {
+        "path": "logs/terraform_apply.log"
+      },
+      "content": "2026-12-18T10:41:07Z google_compute_firewall.allow_db_ingress: Modifying... [id=allow-db-ingress]\n2026-12-18T10:41:12Z google_compute_firewall.allow_db_ingress: Modifications complete\n2026-12-18T10:41:12Z   ~ source_ranges = [\"10.0.0.0/16\"] -> [\"10.2.0.0/16\"]\n2026-12-18T10:41:13Z Apply complete! Resources: 0 added, 1 changed, 0 destroyed.\n"
+    },
+    "E5": {
+      "tool": "read_file",
+      "args": {
+        "path": "logs/ingest.log"
+      },
+      "content": "2026-12-18T11:00:02Z INFO  ingest_orders started\n2026-12-18T11:00:32Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 1/3)\n2026-12-18T11:01:03Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 2/3)\n2026-12-18T11:01:34Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 3/3)\n2026-12-18T11:01:34Z INFO  credentials accepted by vault (token lease ok)\n"
+    },
+    "E6": {
+      "tool": "check",
+      "args": {
+        "path": "logs/terraform_apply.log",
+        "pattern": "source_ranges = \\[\"10\\.0\\.0\\.0/16\"\\] -> \\[\"10\\.2\\.0\\.0/16\"\\]"
+      },
+      "content": "2026-12-18T10:41:12Z   ~ source_ranges = [\"10.0.0.0/16\"] -> [\"10.2.0.0/16\"]"
+    },
+    "E7": {
+      "tool": "check",
+      "args": {
+        "path": "configs/network.tfvars",
+        "pattern": "db_ingress_source_ranges\\s*=\\s*\\[.*10\\.0\\.8\\.0/22.*\\]"
+      },
+      "content": "(no matching lines)"
+    },
+    "E8": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "ERROR connect to orders-db\\.internal:5432 timed out"
+      },
+      "content": "2026-12-18T11:00:32Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 1/3)\n2026-12-18T11:01:03Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 2/3)\n2026-12-18T11:01:34Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 3/3)"
+    },
+    "E9": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "INFO  ingest_orders succeeded"
+      },
+      "content": "(no matching lines)"
+    },
+    "E10": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "attempt 3/3"
+      },
+      "content": "2026-12-18T11:01:34Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 3/3)"
+    },
+    "E11": {
+      "tool": "check",
+      "args": {
+        "path": "git_log.txt",
+        "pattern": "firewall"
+      },
+      "content": "infra: tighten db firewall to the new vpc range"
+    },
+    "E12": {
+      "tool": "check",
+      "args": {
+        "path": "logs/terraform_apply.log",
+        "pattern": "Modifying"
+      },
+      "content": "2026-12-18T10:41:07Z google_compute_firewall.allow_db_ingress: Modifying... [id=allow-db-ingress]"
+    },
+    "E13": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "credentials accepted by vault"
+      },
+      "content": "2026-12-18T11:01:34Z INFO  credentials accepted by vault (token lease ok)"
+    },
+    "E14": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "INFO  ingest_orders succeeded"
+      },
+      "content": "(no matching lines)"
+    },
+    "E15": {
+      "tool": "check",
+      "args": {
+        "path": "configs/network.tfvars",
+        "pattern": "10\\.0\\.8\\.0/22"
+      },
+      "content": "airflow_worker_subnet    = \"10.0.8.0/22\""
+    },
+    "E16": {
+      "tool": "check",
+      "args": {
+        "path": "signal.json",
+        "pattern": "\"observed\": \"failed\""
+      },
+      "content": "\"observed\": \"failed\","
+    },
+    "E17": {
+      "tool": "check",
+      "args": {
+        "path": "logs/ingest.log",
+        "pattern": "ERROR"
+      },
+      "content": "2026-12-18T11:00:32Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 1/3)\n2026-12-18T11:01:03Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 2/3)\n2026-12-18T11:01:34Z ERROR connect to orders-db.internal:5432 timed out after 30s (attempt 3/3)"
+    }
+  },
+  "reasoning_trace": [
+    {
+      "phase": "recon",
+      "files": [
+        "configs/network.tfvars",
+        "git_log.txt",
+        "logs/terraform_apply.log",
+        "logs/ingest.log"
+      ],
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ]
+    },
+    {
+      "phase": "investigator",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "title": "Firewall rule change blocked Airflow workers from reaching the orders DB",
+          "is_incident": true,
+          "failure_domain": "infra_config",
+          "severity": "high",
+          "causal_chain": [
+            "git commit tightened DB firewall",
+            "terraform applied new source_ranges",
+            "Airflow worker subnet not included",
+            "ingest_orders task cannot connect"
+          ],
+          "predictions": [
+            {
+              "claim": "Terraform apply log shows source_ranges changed to 10.2.0.0/16",
+              "path": "logs/terraform_apply.log",
+              "pattern": "source_ranges = \\[\"10\\.0\\.0\\.0/16\"\\] -> \\[\"10\\.2\\.0\\.0/16\"\\]",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "Network tfvars does not list the Airflow worker subnet (10.0.8.0/22) in db_ingress_source_ranges",
+              "path": "configs/network.tfvars",
+              "pattern": "db_ingress_source_ranges\\s*=\\s*\\[.*10\\.0\\.8\\.0/22.*\\]",
+              "expect": "absent",
+              "weight": 2
+            },
+            {
+              "claim": "Ingest log shows timeout errors connecting to orders-db.internal:5432",
+              "path": "logs/ingest.log",
+              "pattern": "ERROR connect to orders-db\\.internal:5432 timed out",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "No subsequent successful connection attempts appear after the firewall change",
+              "path": "logs/ingest.log",
+              "pattern": "INFO  ingest_orders succeeded",
+              "expect": "absent",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Transient network outage between Airflow VPC and the orders DB",
+          "is_incident": true,
+          "failure_domain": "infra_config",
+          "severity": "medium",
+          "causal_chain": [
+            "External network glitch",
+            "TCP connections to orders-db.internal time out",
+            "Airflow task fails"
+          ],
+          "predictions": [
+            {
+              "claim": "Ingest log contains only three timeout attempts and then no further retries",
+              "path": "logs/ingest.log",
+              "pattern": "attempt 3/3",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "No firewall rule change recorded in git after the failure time",
+              "path": "git_log.txt",
+              "pattern": "firewall",
+              "expect": "absent",
+              "weight": 1
+            },
+            {
+              "claim": "Terraform apply log shows no further modifications after 10:41",
+              "path": "logs/terraform_apply.log",
+              "pattern": "Modifying",
+              "expect": "absent",
+              "weight": 1
+            },
+            {
+              "claim": "Vault token lease succeeded, indicating connectivity to Vault was fine",
+              "path": "logs/ingest.log",
+              "pattern": "credentials accepted by vault",
+              "expect": "present",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: Airflow task state misreported; the ingest succeeded despite the log entry",
+          "is_incident": false,
+          "failure_domain": "false_alarm",
+          "severity": "low",
+          "causal_chain": [
+            "Monitoring alert triggered on task state flag",
+            "Actual ingest completed successfully",
+            "Alert is noise"
+          ],
+          "predictions": [
+            {
+              "claim": "Ingest log contains a success message after the timeout errors",
+              "path": "logs/ingest.log",
+              "pattern": "INFO  ingest_orders succeeded",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "No firewall rule change affecting the worker subnet",
+              "path": "configs/network.tfvars",
+              "pattern": "10\\.0\\.8\\.0/22",
+              "expect": "absent",
+              "weight": 2
+            },
+            {
+              "claim": "Airflow UI shows task marked as success for the same run",
+              "path": "signal.json",
+              "pattern": "\"observed\": \"failed\"",
+              "expect": "absent",
+              "weight": 1
+            },
+            {
+              "claim": "No error entries in other pipeline logs for the same timeframe",
+              "path": "logs/ingest.log",
+              "pattern": "ERROR",
+              "expect": "absent",
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "judge_round_1",
+      "verdict": {
+        "state": "conclusive",
+        "confidence": 0.95,
+        "margin": 1.0
+      },
+      "scores": [
+        [
+          "H1",
+          1.0
+        ],
+        [
+          "H2",
+          0.0
+        ],
+        [
+          "H3",
+          0.0
+        ]
+      ]
+    }
+  ],
+  "usage": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "calls": 25,
+    "prompt_tokens": 31300,
+    "output_tokens": 24989
+  },
+  "config": {
+    "seed": 42,
+    "temperature": 0.0,
+    "max_rounds": 2
+  }
+}

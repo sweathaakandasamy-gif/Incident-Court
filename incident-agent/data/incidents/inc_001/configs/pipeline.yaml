@@ -1,0 +1,7 @@
+source: orders_api
+schema:
+  - order_id
+  - customer_id
+  - order_total
+  - created_at
+api_key: AIzaSyA1234567890abcdefghijklmnopqrstuvw

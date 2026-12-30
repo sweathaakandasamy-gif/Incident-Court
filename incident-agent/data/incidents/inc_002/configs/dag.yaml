@@ -1,0 +1,5 @@
+dag: orders_load
+service_account: etl-runner-sa
+target_table: analytics.orders
+staging_bucket: gs://staging-orders
+db_password: hunter2-prod-secret

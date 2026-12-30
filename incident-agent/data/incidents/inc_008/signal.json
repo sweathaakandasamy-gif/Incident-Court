@@ -1,0 +1,8 @@
+{
+ "alert": "dag_daily_report did not start",
+ "source": "airflow",
+ "fired_at": "2026-12-18T07:00:00Z",
+ "metric": "dag_daily_report last_success_age_hours",
+ "observed": 30,
+ "expected": "<26"
+}

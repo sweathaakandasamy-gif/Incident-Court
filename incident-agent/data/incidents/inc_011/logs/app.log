@@ -1,0 +1,5 @@
+2026-12-18T13:20:01Z INFO  deploy checkout-service version=2026.12.18-3 completed
+2026-12-18T13:24:17Z ERROR POST /checkout 500 TypeError: unsupported operand type(s) for -: 'NoneType' and 'int' (pricing/discount.py:23 in compute_discount)
+2026-12-18T13:24:39Z ERROR POST /checkout 500 TypeError: unsupported operand type(s) for -: 'NoneType' and 'int' (pricing/discount.py:23 in compute_discount)
+2026-12-18T13:25:02Z INFO  POST /checkout 200 customer_tier=gold
+2026-12-18T13:25:40Z ERROR POST /checkout 500 TypeError: unsupported operand type(s) for -: 'NoneType' and 'int' (pricing/discount.py:23 in compute_discount)

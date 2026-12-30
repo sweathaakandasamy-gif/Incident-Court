@@ -1,0 +1,8 @@
+{
+ "alert": "etl_nightly runtime 3x above baseline",
+ "source": "runtime_monitor",
+ "fired_at": "2026-12-19T03:10:00Z",
+ "metric": "etl_nightly duration_minutes",
+ "observed": 94,
+ "expected": "~30"
+}

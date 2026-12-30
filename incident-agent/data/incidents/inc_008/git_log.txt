@@ -1,0 +1,4 @@
+commit e17c2d4 (2026-12-14 16:30) author=dev6
+    chore: pause dag_fx_rates during vendor migration (temporary, unpause after cutover)
+commit 4f6a9b0 (2026-12-09 10:12) author=dev1
+    docs: add runbook for daily report

@@ -1,0 +1,3 @@
+2026-12-18T05:00:11Z INFO  downloaded orders_20261218.csv size=48MB from sftp://retailer-drop status=SUCCESS
+2026-12-18T05:00:12Z INFO  schema check ok (columns match contract v3)
+2026-12-18T05:00:14Z INFO  ingest_orders finished rows=121004 status=SUCCESS

@@ -1,0 +1,55 @@
+2026-12-18T07:00:00Z INFO  ingest crm_contacts started max_concurrency=32 page_size=100
+2026-12-18T07:00:01Z INFO  fetched page 1 status=200 rows=100
+2026-12-18T07:00:02Z INFO  fetched page 2 status=200 rows=100
+2026-12-18T07:00:03Z INFO  fetched page 3 status=200 rows=100
+2026-12-18T07:00:04Z INFO  fetched page 4 status=200 rows=100
+2026-12-18T07:00:05Z INFO  fetched page 5 status=200 rows=100
+2026-12-18T07:00:06Z INFO  fetched page 6 status=200 rows=100
+2026-12-18T07:00:07Z INFO  fetched page 7 status=200 rows=100
+2026-12-18T07:00:08Z INFO  fetched page 8 status=200 rows=100
+2026-12-18T07:01:00Z WARN  page 9 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:01Z WARN  page 10 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:02Z WARN  page 11 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:03Z WARN  page 12 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:02:03Z INFO  retry page 12 attempt=2 after 2s
+2026-12-18T07:01:04Z WARN  page 13 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:05Z WARN  page 14 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:06Z WARN  page 15 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:07Z WARN  page 16 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:02:07Z INFO  retry page 16 attempt=2 after 2s
+2026-12-18T07:01:08Z WARN  page 17 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:09Z WARN  page 18 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:10Z WARN  page 19 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:11Z WARN  page 20 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:02:11Z INFO  retry page 20 attempt=2 after 2s
+2026-12-18T07:01:12Z WARN  page 21 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:13Z WARN  page 22 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:14Z WARN  page 23 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:15Z WARN  page 24 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:02:15Z INFO  retry page 24 attempt=2 after 2s
+2026-12-18T07:01:16Z WARN  page 25 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:17Z WARN  page 26 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:18Z WARN  page 27 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:19Z WARN  page 28 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:02:19Z INFO  retry page 28 attempt=2 after 2s
+2026-12-18T07:01:20Z WARN  page 29 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:21Z WARN  page 30 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:22Z WARN  page 31 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:23Z WARN  page 32 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:02:23Z INFO  retry page 32 attempt=2 after 2s
+2026-12-18T07:01:24Z WARN  page 33 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:25Z WARN  page 34 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:26Z WARN  page 35 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:27Z WARN  page 36 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:02:27Z INFO  retry page 36 attempt=2 after 2s
+2026-12-18T07:01:28Z WARN  page 37 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:29Z WARN  page 38 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:30Z WARN  page 39 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:01:31Z WARN  page 40 status=429 Retry-After=60 body={"error":"rate limit exceeded: 600 requests/min per key"}
+2026-12-18T07:02:31Z INFO  retry page 40 attempt=2 after 2s
+2026-12-18T07:09:09Z ERROR giving up on page 9 after 5 attempts: HTTP 429
+2026-12-18T07:09:10Z ERROR giving up on page 10 after 5 attempts: HTTP 429
+2026-12-18T07:09:11Z ERROR giving up on page 11 after 5 attempts: HTTP 429
+2026-12-18T07:09:12Z ERROR giving up on page 12 after 5 attempts: HTTP 429
+2026-12-18T07:09:13Z ERROR giving up on page 13 after 5 attempts: HTTP 429
+2026-12-18T07:30:00Z INFO  ingest finished rows=4812 status=PARTIAL pages_failed=1172

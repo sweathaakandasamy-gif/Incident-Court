@@ -1,0 +1,8 @@
+{
+ "alert": "dbt job nightly_models failed",
+ "source": "dbt_cloud",
+ "fired_at": "2026-12-18T04:10:00Z",
+ "metric": "fct_revenue freshness",
+ "observed": "stale 26h",
+ "expected": "<24h"
+}

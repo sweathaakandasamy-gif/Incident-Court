@@ -1,0 +1,7 @@
+2026-12-18T04:02:11Z INFO  Running with dbt=1.8.2
+2026-12-18T04:02:15Z INFO  1 of 3 OK created view model analytics.stg_payments [OK in 1.2s]
+2026-12-18T04:02:17Z INFO  2 of 3 START sql table model analytics.fct_revenue
+2026-12-18T04:02:19Z ERROR 2 of 3 ERROR creating sql table model analytics.fct_revenue [ERROR in 1.9s]
+2026-12-18T04:02:19Z ERROR Database Error in model fct_revenue (models/marts/fct_revenue.sql)
+2026-12-18T04:02:19Z ERROR   Unrecognized name: net_amt at [14:9]
+2026-12-18T04:02:20Z INFO  3 of 3 SKIP relation analytics.dim_customers_agg due to upstream failure

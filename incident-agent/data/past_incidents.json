@@ -1,0 +1,4 @@
+[
+ {"id": "INC-2031", "summary": "KeyError in transform after upstream renamed a field", "root_cause": "schema change in source API", "fix": "update column mapping"},
+ {"id": "INC-1987", "summary": "BigQuery 403 on load", "root_cause": "service account lost role", "fix": "restore IAM role"}
+]

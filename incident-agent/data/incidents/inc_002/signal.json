@@ -1,0 +1,9 @@
+{
+ "alert": "dag_orders_load failed 4 consecutive runs",
+ "source": "airflow",
+ "fired_at": "2026-12-18T03:30:00Z",
+ "metric": "load_bq task state",
+ "observed": "failed",
+ "expected": "success",
+ "severity_hint": "P2"
+}

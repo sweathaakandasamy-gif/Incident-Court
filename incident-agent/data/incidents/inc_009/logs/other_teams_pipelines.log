@@ -1,0 +1,2 @@
+2026-12-18T08:12:00Z ERROR marketing_etl bq query failed: 503 backendError (region us-central1)
+2026-12-18T08:13:40Z ERROR finance_dbt bq job failed: 503 backendError (region us-central1)

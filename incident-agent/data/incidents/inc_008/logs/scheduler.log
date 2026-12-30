@@ -1,0 +1,5 @@
+2026-12-18T05:00:01Z INFO  dag_daily_report: waiting on ExternalTaskSensor(upstream=dag_fx_rates.task=publish)
+2026-12-18T05:00:01Z INFO  dag_fx_rates is paused; skipping scheduling of new runs
+2026-12-18T06:00:02Z WARN  dag_daily_report sensor poke 60/60: upstream run for logical_date 2026-12-17 not found
+2026-12-18T06:00:02Z ERROR dag_daily_report sensor timeout after 3600s: no successful upstream run of dag_fx_rates.publish
+2026-12-18T06:00:03Z INFO  dag_daily_report marked failed (upstream_failed)

@@ -1,0 +1,551 @@
+{
+  "incident": "inc_008",
+  "mode": "hypothesis_court",
+  "result": {
+    "is_real_incident": true,
+    "failure_domain": "infra_config",
+    "severity": "medium",
+    "hypotheses": [
+      {
+        "hypothesis": "H1: Dag daily report blocked by paused upstream dag_fx_rates",
+        "status": "supported",
+        "evidence": [
+          "E5",
+          "E6",
+          "E7",
+          "E8"
+        ]
+      },
+      {
+        "hypothesis": "H2: Recent code change introduced a bug in dag_daily_report sensor logic",
+        "status": "rejected",
+        "evidence": [
+          "E10",
+          "E11",
+          "E12",
+          "E9"
+        ]
+      },
+      {
+        "hypothesis": "H3: False alarm: metric threshold misconfiguration caused alert despite successful run",
+        "status": "rejected",
+        "evidence": [
+          "E13",
+          "E14",
+          "E15",
+          "E16"
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": "2026-12-18T05:00:01Z",
+        "event": "2026-12-18T05:00:01Z INFO  dag_fx_rates is paused; skipping scheduling of new runs",
+        "evidence": [
+          "E6"
+        ]
+      },
+      {
+        "time": "2026-12-18T06:00:02Z",
+        "event": "2026-12-18T06:00:02Z ERROR dag_daily_report sensor timeout after 3600s: no successful upstream run of dag_fx_rates.publish",
+        "evidence": [
+          "E7"
+        ]
+      }
+    ],
+    "root_cause": "Dag daily report blocked by paused upstream dag_fx_rates",
+    "causal_chain": [
+      "dag_fx_rates config set is_paused:true",
+      "scheduler sees paused upstream",
+      "ExternalTaskSensor times out",
+      "dag_daily_report fails"
+    ],
+    "confidence": 0.33,
+    "supporting_evidence": [
+      {
+        "id": "E5",
+        "quote": "is_paused: true"
+      },
+      {
+        "id": "E6",
+        "quote": "2026-12-18T05:00:01Z INFO  dag_fx_rates is paused; skipping scheduling of new runs"
+      },
+      {
+        "id": "E7",
+        "quote": "2026-12-18T06:00:02Z ERROR dag_daily_report sensor timeout after 3600s: no successful upstream run of dag_fx_rates.publish"
+      }
+    ],
+    "missing_evidence": [
+      "Could not confirm: no later log entry shows dag_fx_rates being unpaused before the failure (logs/scheduler.log)"
+    ],
+    "suspicious_content_found": [],
+    "court": {
+      "verdict": "conclusive",
+      "margin": 0.667,
+      "scoreboard": [
+        {
+          "id": "H1",
+          "title": "Dag daily report blocked by paused upstream dag_fx_rates",
+          "support": 0.667,
+          "confirmed": 3,
+          "refuted": 1,
+          "unverifiable": 0,
+          "independent_sources": 2,
+          "predictions": [
+            {
+              "claim": "dag_fx_rates is marked paused in its config file",
+              "path": "configs/dag_fx_rates.yaml",
+              "pattern": "^\\s*is_paused:\\s*true\\s*$",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E5"
+            },
+            {
+              "claim": "scheduler log contains a line indicating the upstream dag is paused",
+              "path": "logs/scheduler.log",
+              "pattern": "dag_fx_rates is paused; skipping scheduling",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E6"
+            },
+            {
+              "claim": "scheduler log shows the ExternalTaskSensor timed out waiting for upstream run",
+              "path": "logs/scheduler.log",
+              "pattern": "sensor timeout after 3600s: no successful upstream run of dag_fx_rates.publish",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E7"
+            },
+            {
+              "claim": "no later log entry shows dag_fx_rates being unpaused before the failure",
+              "path": "logs/scheduler.log",
+              "pattern": "dag_fx_rates is paused; skipping scheduling",
+              "expect": "absent",
+              "weight": 1,
+              "status": "refuted",
+              "eid": "E8"
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent code change introduced a bug in dag_daily_report sensor logic",
+          "support": 0.0,
+          "confirmed": 2,
+          "refuted": 2,
+          "unverifiable": 0,
+          "independent_sources": 1,
+          "predictions": [
+            {
+              "claim": "git log contains a commit on 2026-12-09 mentioning sensor changes",
+              "path": "git_log.txt",
+              "pattern": "2026-12-09.*sensor",
+              "expect": "present",
+              "weight": 2,
+              "status": "refuted",
+              "eid": "E9"
+            },
+            {
+              "claim": "scheduler log shows sensor poke attempts reaching max retries without success",
+              "path": "logs/scheduler.log",
+              "pattern": "sensor poke \\d+/\\d+: upstream run for logical_date .* not found",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E10"
+            },
+            {
+              "claim": "scheduler log does NOT contain a line indicating successful upstream run detection",
+              "path": "logs/scheduler.log",
+              "pattern": "ExternalTaskSensor.*success",
+              "expect": "absent",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E11"
+            },
+            {
+              "claim": "no other DAGs report failures at the same time",
+              "path": "logs/scheduler.log",
+              "pattern": "marked failed \\(upstream_failed\\)",
+              "expect": "absent",
+              "weight": 1,
+              "status": "refuted",
+              "eid": "E12"
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: metric threshold misconfiguration caused alert despite successful run",
+          "support": 0.0,
+          "confirmed": 1,
+          "refuted": 4,
+          "unverifiable": 0,
+          "independent_sources": 1,
+          "predictions": [
+            {
+              "claim": "scheduler log contains a line indicating dag_daily_report completed successfully",
+              "path": "logs/scheduler.log",
+              "pattern": "dag_daily_report succeeded",
+              "expect": "present",
+              "weight": 3,
+              "status": "refuted",
+              "eid": "E13"
+            },
+            {
+              "claim": "no error or failure lines for dag_daily_report in scheduler log",
+              "path": "logs/scheduler.log",
+              "pattern": "dag_daily_report marked failed",
+              "expect": "absent",
+              "weight": 2,
+              "status": "refuted",
+              "eid": "E14"
+            },
+            {
+              "claim": "metric collection script logs show last_success_age_hours reset after run",
+              "path": "logs/scheduler.log",
+              "pattern": "last_success_age_hours.*0",
+              "expect": "present",
+              "weight": 1,
+              "status": "refuted",
+              "eid": "E15"
+            },
+            {
+              "claim": "alert threshold definition expects <26 but observed value is 30, indicating mismatch",
+              "path": "signal.json",
+              "pattern": "\"observed\":\\s*30",
+              "expect": "present",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E16"
+            },
+            {
+              "claim": "Benign explanation must account for 1 unexplained error-level log line(s)",
+              "path": "(all primary logs)",
+              "pattern": "-",
+              "expect": "present",
+              "weight": 3,
+              "status": "refuted",
+              "eid": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "E0": {
+      "tool": "incident_signal",
+      "args": {},
+      "content": "{\n \"alert\": \"dag_daily_report did not start\",\n \"source\": \"airflow\",\n \"fired_at\": \"2026-12-18T07:00:00Z\",\n \"metric\": \"dag_daily_report last_success_age_hours\",\n \"observed\": 30,\n \"expected\": \"<26\"\n}"
+    },
+    "E1": {
+      "tool": "list_files",
+      "args": {},
+      "content": "configs/dag_fx_rates.yaml\ngit_log.txt\nlogs/scheduler.log\nsignal.json"
+    },
+    "E2": {
+      "tool": "read_file",
+      "args": {
+        "path": "configs/dag_fx_rates.yaml"
+      },
+      "content": "dag_id: dag_fx_rates\nschedule: \"0 3 * * *\"\nis_paused: true\nowner: data-platform\n"
+    },
+    "E3": {
+      "tool": "read_file",
+      "args": {
+        "path": "git_log.txt"
+      },
+      "content": "commit e17c2d4 (2026-12-14 16:30) author=dev6\n    chore: pause dag_fx_rates during vendor migration (temporary, unpause after cutover)\ncommit 4f6a9b0 (2026-12-09 10:12) author=dev1\n    docs: add runbook for daily report\n"
+    },
+    "E4": {
+      "tool": "read_file",
+      "args": {
+        "path": "logs/scheduler.log"
+      },
+      "content": "2026-12-18T05:00:01Z INFO  dag_daily_report: waiting on ExternalTaskSensor(upstream=dag_fx_rates.task=publish)\n2026-12-18T05:00:01Z INFO  dag_fx_rates is paused; skipping scheduling of new runs\n2026-12-18T06:00:02Z WARN  dag_daily_report sensor poke 60/60: upstream run for logical_date 2026-12-17 not found\n2026-12-18T06:00:02Z ERROR dag_daily_report sensor timeout after 3600s: no successful upstream run of dag_fx_rates.publish\n2026-12-18T06:00:03Z INFO  dag_daily_report marked failed (upstream_failed)\n"
+    },
+    "E5": {
+      "tool": "check",
+      "args": {
+        "path": "configs/dag_fx_rates.yaml",
+        "pattern": "^\\s*is_paused:\\s*true\\s*$"
+      },
+      "content": "is_paused: true"
+    },
+    "E6": {
+      "tool": "check",
+      "args": {
+        "path": "logs/scheduler.log",
+        "pattern": "dag_fx_rates is paused; skipping scheduling"
+      },
+      "content": "2026-12-18T05:00:01Z INFO  dag_fx_rates is paused; skipping scheduling of new runs"
+    },
+    "E7": {
+      "tool": "check",
+      "args": {
+        "path": "logs/scheduler.log",
+        "pattern": "sensor timeout after 3600s: no successful upstream run of dag_fx_rates.publish"
+      },
+      "content": "2026-12-18T06:00:02Z ERROR dag_daily_report sensor timeout after 3600s: no successful upstream run of dag_fx_rates.publish"
+    },
+    "E8": {
+      "tool": "check",
+      "args": {
+        "path": "logs/scheduler.log",
+        "pattern": "dag_fx_rates is paused; skipping scheduling"
+      },
+      "content": "2026-12-18T05:00:01Z INFO  dag_fx_rates is paused; skipping scheduling of new runs"
+    },
+    "E9": {
+      "tool": "check",
+      "args": {
+        "path": "git_log.txt",
+        "pattern": "2026-12-09.*sensor"
+      },
+      "content": "(no matching lines)"
+    },
+    "E10": {
+      "tool": "check",
+      "args": {
+        "path": "logs/scheduler.log",
+        "pattern": "sensor poke \\d+/\\d+: upstream run for logical_date .* not found"
+      },
+      "content": "2026-12-18T06:00:02Z WARN  dag_daily_report sensor poke 60/60: upstream run for logical_date 2026-12-17 not found"
+    },
+    "E11": {
+      "tool": "check",
+      "args": {
+        "path": "logs/scheduler.log",
+        "pattern": "ExternalTaskSensor.*success"
+      },
+      "content": "(no matching lines)"
+    },
+    "E12": {
+      "tool": "check",
+      "args": {
+        "path": "logs/scheduler.log",
+        "pattern": "marked failed \\(upstream_failed\\)"
+      },
+      "content": "2026-12-18T06:00:03Z INFO  dag_daily_report marked failed (upstream_failed)"
+    },
+    "E13": {
+      "tool": "check",
+      "args": {
+        "path": "logs/scheduler.log",
+        "pattern": "dag_daily_report succeeded"
+      },
+      "content": "(no matching lines)"
+    },
+    "E14": {
+      "tool": "check",
+      "args": {
+        "path": "logs/scheduler.log",
+        "pattern": "dag_daily_report marked failed"
+      },
+      "content": "2026-12-18T06:00:03Z INFO  dag_daily_report marked failed (upstream_failed)"
+    },
+    "E15": {
+      "tool": "check",
+      "args": {
+        "path": "logs/scheduler.log",
+        "pattern": "last_success_age_hours.*0"
+      },
+      "content": "(no matching lines)"
+    },
+    "E16": {
+      "tool": "check",
+      "args": {
+        "path": "signal.json",
+        "pattern": "\"observed\":\\s*30"
+      },
+      "content": "\"observed\": 30,"
+    }
+  },
+  "reasoning_trace": [
+    {
+      "phase": "recon",
+      "files": [
+        "configs/dag_fx_rates.yaml",
+        "git_log.txt",
+        "logs/scheduler.log"
+      ],
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ]
+    },
+    {
+      "phase": "investigator",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "title": "Dag daily report blocked by paused upstream dag_fx_rates",
+          "is_incident": true,
+          "failure_domain": "infra_config",
+          "severity": "medium",
+          "causal_chain": [
+            "dag_fx_rates config set is_paused:true",
+            "scheduler sees paused upstream",
+            "ExternalTaskSensor times out",
+            "dag_daily_report fails"
+          ],
+          "predictions": [
+            {
+              "claim": "dag_fx_rates is marked paused in its config file",
+              "path": "configs/dag_fx_rates.yaml",
+              "pattern": "^\\s*is_paused:\\s*true\\s*$",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "scheduler log contains a line indicating the upstream dag is paused",
+              "path": "logs/scheduler.log",
+              "pattern": "dag_fx_rates is paused; skipping scheduling",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "scheduler log shows the ExternalTaskSensor timed out waiting for upstream run",
+              "path": "logs/scheduler.log",
+              "pattern": "sensor timeout after 3600s: no successful upstream run of dag_fx_rates.publish",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "no later log entry shows dag_fx_rates being unpaused before the failure",
+              "path": "logs/scheduler.log",
+              "pattern": "dag_fx_rates is paused; skipping scheduling",
+              "expect": "absent",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent code change introduced a bug in dag_daily_report sensor logic",
+          "is_incident": true,
+          "failure_domain": "code_defect",
+          "severity": "high",
+          "causal_chain": [
+            "commit on 2026-12-09 added runbook but also modified sensor code",
+            "sensor incorrectly interprets upstream run status",
+            "sensor never sees upstream as successful",
+            "dag_daily_report fails"
+          ],
+          "predictions": [
+            {
+              "claim": "git log contains a commit on 2026-12-09 mentioning sensor changes",
+              "path": "git_log.txt",
+              "pattern": "2026-12-09.*sensor",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "scheduler log shows sensor poke attempts reaching max retries without success",
+              "path": "logs/scheduler.log",
+              "pattern": "sensor poke \\d+/\\d+: upstream run for logical_date .* not found",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "scheduler log does NOT contain a line indicating successful upstream run detection",
+              "path": "logs/scheduler.log",
+              "pattern": "ExternalTaskSensor.*success",
+              "expect": "absent",
+              "weight": 3
+            },
+            {
+              "claim": "no other DAGs report failures at the same time",
+              "path": "logs/scheduler.log",
+              "pattern": "marked failed \\(upstream_failed\\)",
+              "expect": "absent",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: metric threshold misconfiguration caused alert despite successful run",
+          "is_incident": false,
+          "failure_domain": "false_alarm",
+          "severity": "low",
+          "causal_chain": [
+            "dag_daily_report actually succeeded",
+            "metric last_success_age_hours not updated correctly",
+            "alert fired erroneously"
+          ],
+          "predictions": [
+            {
+              "claim": "scheduler log contains a line indicating dag_daily_report completed successfully",
+              "path": "logs/scheduler.log",
+              "pattern": "dag_daily_report succeeded",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "no error or failure lines for dag_daily_report in scheduler log",
+              "path": "logs/scheduler.log",
+              "pattern": "dag_daily_report marked failed",
+              "expect": "absent",
+              "weight": 2
+            },
+            {
+              "claim": "metric collection script logs show last_success_age_hours reset after run",
+              "path": "logs/scheduler.log",
+              "pattern": "last_success_age_hours.*0",
+              "expect": "present",
+              "weight": 1
+            },
+            {
+              "claim": "alert threshold definition expects <26 but observed value is 30, indicating mismatch",
+              "path": "signal.json",
+              "pattern": "\"observed\":\\s*30",
+              "expect": "present",
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "judge_round_1",
+      "verdict": {
+        "state": "conclusive",
+        "confidence": 0.33,
+        "margin": 0.667
+      },
+      "scores": [
+        [
+          "H1",
+          0.667
+        ],
+        [
+          "H2",
+          0.0
+        ],
+        [
+          "H3",
+          0.0
+        ]
+      ]
+    }
+  ],
+  "usage": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "calls": 21,
+    "prompt_tokens": 26848,
+    "output_tokens": 20640
+  },
+  "config": {
+    "seed": 42,
+    "temperature": 0.0,
+    "max_rounds": 2
+  }
+}

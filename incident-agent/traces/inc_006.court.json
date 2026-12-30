@@ -1,0 +1,548 @@
+{
+  "incident": "inc_006",
+  "mode": "hypothesis_court",
+  "result": {
+    "is_real_incident": true,
+    "failure_domain": "infra_config",
+    "severity": "medium",
+    "hypotheses": [
+      {
+        "hypothesis": "H1: Holiday\u2011aware monitoring mis\u2011configuration caused low threshold",
+        "status": "supported",
+        "evidence": [
+          "E10",
+          "E7",
+          "E8",
+          "E9"
+        ]
+      },
+      {
+        "hypothesis": "H3: False alarm: static threshold monitor is mis\u2011aligned with holiday\u2011adjusted expectations",
+        "status": "rejected",
+        "evidence": [
+          "E15",
+          "E16",
+          "E17",
+          "E18"
+        ]
+      },
+      {
+        "hypothesis": "H2: Recent dependency update introduced a bug that drops rows during ingestion",
+        "status": "rejected",
+        "evidence": [
+          "E11",
+          "E12",
+          "E13",
+          "E14"
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": "2026-12-25T01:00:02Z",
+        "event": "2026-12-25T01:00:02Z INFO  ingest_orders completed rows=61244 status=SUCCESS",
+        "evidence": [
+          "E9"
+        ]
+      }
+    ],
+    "root_cause": "Holiday\u2011aware monitoring mis\u2011configuration caused low threshold",
+    "causal_chain": [
+      "configs/monitor.yaml threshold row_count_min set to 100000",
+      "configs/calendar.yaml marks 2026\u201112\u201125 as holiday with -50% expected volume",
+      "monitor does not apply holiday_aware flag, so static threshold fires"
+    ],
+    "confidence": 0.95,
+    "supporting_evidence": [
+      {
+        "id": "E7",
+        "quote": "holiday_aware: false"
+      },
+      {
+        "id": "E8",
+        "quote": "expected_volume_change: -50%"
+      },
+      {
+        "id": "E9",
+        "quote": "2026-12-25T01:00:02Z INFO  ingest_orders completed rows=61244 status=SUCCESS"
+      }
+    ],
+    "missing_evidence": [],
+    "suspicious_content_found": [],
+    "court": {
+      "verdict": "conclusive",
+      "margin": 0.75,
+      "scoreboard": [
+        {
+          "id": "H1",
+          "title": "Holiday\u2011aware monitoring mis\u2011configuration caused low threshold",
+          "support": 1.0,
+          "confirmed": 4,
+          "refuted": 0,
+          "unverifiable": 0,
+          "independent_sources": 3,
+          "predictions": [
+            {
+              "claim": "monitor config sets holiday_aware to false",
+              "path": "configs/monitor.yaml",
+              "pattern": "holiday_aware:\\s*false",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E7"
+            },
+            {
+              "claim": "calendar config defines a -50% volume change for 2026\u201112\u201125",
+              "path": "configs/calendar.yaml",
+              "pattern": "expected_volume_change:\\s*-50%",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E8"
+            },
+            {
+              "claim": "pipeline log shows successful run with row count matching observed low value",
+              "path": "logs/pipeline.log",
+              "pattern": "ingest_orders completed rows=61244 status=SUCCESS",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E9"
+            },
+            {
+              "claim": "no error or failure recorded in pipeline log for the run",
+              "path": "logs/pipeline.log",
+              "pattern": "ERROR|FAIL|exception",
+              "expect": "absent",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E10"
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: static threshold monitor is mis\u2011aligned with holiday\u2011adjusted expectations",
+          "support": 0.25,
+          "confirmed": 3,
+          "refuted": 1,
+          "unverifiable": 0,
+          "independent_sources": 2,
+          "predictions": [
+            {
+              "claim": "monitor.yaml defines a static row_count_min of 100000",
+              "path": "configs/monitor.yaml",
+              "pattern": "row_count_min:\\s*100000",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E15"
+            },
+            {
+              "claim": "metrics/history.csv shows historically low row count on 2026\u201112\u201125 (~58k)",
+              "path": "metrics/history.csv",
+              "pattern": "2026-12-25,58112",
+              "expect": "present",
+              "weight": 2,
+              "status": "refuted",
+              "eid": "E16"
+            },
+            {
+              "claim": "pipeline log reports successful completion with no errors",
+              "path": "logs/pipeline.log",
+              "pattern": "dag_orders_daily finished state=success",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E17"
+            },
+            {
+              "claim": "no explicit holiday\u2011aware adjustment is applied in monitoring logic",
+              "path": "configs/monitor.yaml",
+              "pattern": "holiday_aware:\\s*true",
+              "expect": "absent",
+              "weight": 1,
+              "status": "confirmed",
+              "eid": "E18"
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent dependency update introduced a bug that drops rows during ingestion",
+          "support": 0.0,
+          "confirmed": 2,
+          "refuted": 2,
+          "unverifiable": 0,
+          "independent_sources": 2,
+          "predictions": [
+            {
+              "claim": "git log contains a dependency\u2011pinning commit shortly before the incident",
+              "path": "git_log.txt",
+              "pattern": "chore: update dependency pins",
+              "expect": "present",
+              "weight": 3,
+              "status": "confirmed",
+              "eid": "E11"
+            },
+            {
+              "claim": "pipeline log shows rows_written less than rows_in for the same run",
+              "path": "logs/pipeline.log",
+              "pattern": "load_bq completed rows_written=\\d+",
+              "expect": "present",
+              "weight": 2,
+              "status": "confirmed",
+              "eid": "E12"
+            },
+            {
+              "claim": "rows_written equals rows_in, indicating no loss (refutes bug hypothesis)",
+              "path": "logs/pipeline.log",
+              "pattern": "load_bq completed rows_written=61244",
+              "expect": "absent",
+              "weight": 3,
+              "status": "refuted",
+              "eid": "E13"
+            },
+            {
+              "claim": "historical metrics show a sudden drop on 2026\u201112\u201125 compared to prior days",
+              "path": "metrics/history.csv",
+              "pattern": "2026-12-25,\\d{5,6}",
+              "expect": "present",
+              "weight": 2,
+              "status": "refuted",
+              "eid": "E14"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "E0": {
+      "tool": "incident_signal",
+      "args": {},
+      "content": "{\n \"alert\": \"orders_daily row_count below threshold\",\n \"source\": \"static_threshold_monitor\",\n \"fired_at\": \"2026-12-25T02:15:00Z\",\n \"metric\": \"orders_daily row_count\",\n \"observed\": 61244,\n \"expected\": \"~120000\"\n}"
+    },
+    "E1": {
+      "tool": "list_files",
+      "args": {},
+      "content": "configs/calendar.yaml\nconfigs/monitor.yaml\ngit_log.txt\nlogs/pipeline.log\nmetrics/history.csv\nsignal.json"
+    },
+    "E2": {
+      "tool": "read_file",
+      "args": {
+        "path": "git_log.txt"
+      },
+      "content": "commit 1ab4e77 (2026-12-01 10:00) author=dev1\n    chore: update dependency pins\n"
+    },
+    "E3": {
+      "tool": "read_file",
+      "args": {
+        "path": "configs/calendar.yaml"
+      },
+      "content": "holidays:\n  - date: 2026-12-25\n    name: Christmas Day\n    expected_volume_change: -50%\n"
+    },
+    "E4": {
+      "tool": "read_file",
+      "args": {
+        "path": "configs/monitor.yaml"
+      },
+      "content": "monitor: orders_daily_row_count\nthreshold:\n  row_count_min: 100000\nholiday_aware: false\n"
+    },
+    "E5": {
+      "tool": "read_file",
+      "args": {
+        "path": "metrics/history.csv"
+      },
+      "content": "date,row_count\n2025-12-22,121400\n2025-12-23,123870\n2025-12-24,97110\n2025-12-25,58112\n2025-12-26,101430\n2026-01-05,119800\n2026-02-10,122150\n"
+    },
+    "E6": {
+      "tool": "read_file",
+      "args": {
+        "path": "logs/pipeline.log"
+      },
+      "content": "2026-12-25T01:00:02Z INFO  ingest_orders completed rows=61244 status=SUCCESS\n2026-12-25T01:04:10Z INFO  transform_orders completed rows_in=61244 rows_out=61244\n2026-12-25T01:05:31Z INFO  load_bq completed rows_written=61244\n2026-12-25T01:05:32Z INFO  dag_orders_daily finished state=success duration=312s\n"
+    },
+    "E7": {
+      "tool": "check",
+      "args": {
+        "path": "configs/monitor.yaml",
+        "pattern": "holiday_aware:\\s*false"
+      },
+      "content": "holiday_aware: false"
+    },
+    "E8": {
+      "tool": "check",
+      "args": {
+        "path": "configs/calendar.yaml",
+        "pattern": "expected_volume_change:\\s*-50%"
+      },
+      "content": "expected_volume_change: -50%"
+    },
+    "E9": {
+      "tool": "check",
+      "args": {
+        "path": "logs/pipeline.log",
+        "pattern": "ingest_orders completed rows=61244 status=SUCCESS"
+      },
+      "content": "2026-12-25T01:00:02Z INFO  ingest_orders completed rows=61244 status=SUCCESS"
+    },
+    "E10": {
+      "tool": "check",
+      "args": {
+        "path": "logs/pipeline.log",
+        "pattern": "ERROR|FAIL|exception"
+      },
+      "content": "(no matching lines)"
+    },
+    "E11": {
+      "tool": "check",
+      "args": {
+        "path": "git_log.txt",
+        "pattern": "chore: update dependency pins"
+      },
+      "content": "chore: update dependency pins"
+    },
+    "E12": {
+      "tool": "check",
+      "args": {
+        "path": "logs/pipeline.log",
+        "pattern": "load_bq completed rows_written=\\d+"
+      },
+      "content": "2026-12-25T01:05:31Z INFO  load_bq completed rows_written=61244"
+    },
+    "E13": {
+      "tool": "check",
+      "args": {
+        "path": "logs/pipeline.log",
+        "pattern": "load_bq completed rows_written=61244"
+      },
+      "content": "2026-12-25T01:05:31Z INFO  load_bq completed rows_written=61244"
+    },
+    "E14": {
+      "tool": "check",
+      "args": {
+        "path": "metrics/history.csv",
+        "pattern": "2026-12-25,\\d{5,6}"
+      },
+      "content": "(no matching lines)"
+    },
+    "E15": {
+      "tool": "check",
+      "args": {
+        "path": "configs/monitor.yaml",
+        "pattern": "row_count_min:\\s*100000"
+      },
+      "content": "row_count_min: 100000"
+    },
+    "E16": {
+      "tool": "check",
+      "args": {
+        "path": "metrics/history.csv",
+        "pattern": "2026-12-25,58112"
+      },
+      "content": "(no matching lines)"
+    },
+    "E17": {
+      "tool": "check",
+      "args": {
+        "path": "logs/pipeline.log",
+        "pattern": "dag_orders_daily finished state=success"
+      },
+      "content": "2026-12-25T01:05:32Z INFO  dag_orders_daily finished state=success duration=312s"
+    },
+    "E18": {
+      "tool": "check",
+      "args": {
+        "path": "configs/monitor.yaml",
+        "pattern": "holiday_aware:\\s*true"
+      },
+      "content": "(no matching lines)"
+    }
+  },
+  "reasoning_trace": [
+    {
+      "phase": "recon",
+      "files": [
+        "git_log.txt",
+        "configs/calendar.yaml",
+        "configs/monitor.yaml",
+        "metrics/history.csv",
+        "logs/pipeline.log"
+      ],
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ]
+    },
+    {
+      "phase": "investigator",
+      "hypotheses": [
+        {
+          "id": "H1",
+          "title": "Holiday\u2011aware monitoring mis\u2011configuration caused low threshold",
+          "is_incident": true,
+          "failure_domain": "infra_config",
+          "severity": "medium",
+          "causal_chain": [
+            "configs/monitor.yaml threshold row_count_min set to 100000",
+            "configs/calendar.yaml marks 2026\u201112\u201125 as holiday with -50% expected volume",
+            "monitor does not apply holiday_aware flag, so static threshold fires"
+          ],
+          "predictions": [
+            {
+              "claim": "monitor config sets holiday_aware to false",
+              "path": "configs/monitor.yaml",
+              "pattern": "holiday_aware:\\s*false",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "calendar config defines a -50% volume change for 2026\u201112\u201125",
+              "path": "configs/calendar.yaml",
+              "pattern": "expected_volume_change:\\s*-50%",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "pipeline log shows successful run with row count matching observed low value",
+              "path": "logs/pipeline.log",
+              "pattern": "ingest_orders completed rows=61244 status=SUCCESS",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "no error or failure recorded in pipeline log for the run",
+              "path": "logs/pipeline.log",
+              "pattern": "ERROR|FAIL|exception",
+              "expect": "absent",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "title": "Recent dependency update introduced a bug that drops rows during ingestion",
+          "is_incident": true,
+          "failure_domain": "code_defect",
+          "severity": "high",
+          "causal_chain": [
+            "git commit 1ab4e77 updated dependency pins",
+            "new library version contains bug causing row loss",
+            "ingest_orders writes fewer rows than expected"
+          ],
+          "predictions": [
+            {
+              "claim": "git log contains a dependency\u2011pinning commit shortly before the incident",
+              "path": "git_log.txt",
+              "pattern": "chore: update dependency pins",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "pipeline log shows rows_written less than rows_in for the same run",
+              "path": "logs/pipeline.log",
+              "pattern": "load_bq completed rows_written=\\d+",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "rows_written equals rows_in, indicating no loss (refutes bug hypothesis)",
+              "path": "logs/pipeline.log",
+              "pattern": "load_bq completed rows_written=61244",
+              "expect": "absent",
+              "weight": 3
+            },
+            {
+              "claim": "historical metrics show a sudden drop on 2026\u201112\u201125 compared to prior days",
+              "path": "metrics/history.csv",
+              "pattern": "2026-12-25,\\d{5,6}",
+              "expect": "present",
+              "weight": 2
+            }
+          ]
+        },
+        {
+          "id": "H3",
+          "title": "False alarm: static threshold monitor is mis\u2011aligned with holiday\u2011adjusted expectations",
+          "is_incident": false,
+          "failure_domain": "false_alarm",
+          "severity": "low",
+          "causal_chain": [
+            "monitor uses static threshold of 100k rows",
+            "holiday on 2026\u201112\u201125 naturally reduces order volume",
+            "alert fires even though pipeline succeeded"
+          ],
+          "predictions": [
+            {
+              "claim": "monitor.yaml defines a static row_count_min of 100000",
+              "path": "configs/monitor.yaml",
+              "pattern": "row_count_min:\\s*100000",
+              "expect": "present",
+              "weight": 3
+            },
+            {
+              "claim": "metrics/history.csv shows historically low row count on 2026\u201112\u201125 (~58k)",
+              "path": "metrics/history.csv",
+              "pattern": "2026-12-25,58112",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "pipeline log reports successful completion with no errors",
+              "path": "logs/pipeline.log",
+              "pattern": "dag_orders_daily finished state=success",
+              "expect": "present",
+              "weight": 2
+            },
+            {
+              "claim": "no explicit holiday\u2011aware adjustment is applied in monitoring logic",
+              "path": "configs/monitor.yaml",
+              "pattern": "holiday_aware:\\s*true",
+              "expect": "absent",
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "judge_round_1",
+      "verdict": {
+        "state": "conclusive",
+        "confidence": 0.95,
+        "margin": 0.75
+      },
+      "scores": [
+        [
+          "H1",
+          1.0
+        ],
+        [
+          "H3",
+          0.25
+        ],
+        [
+          "H2",
+          0.0
+        ]
+      ]
+    }
+  ],
+  "usage": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "calls": 16,
+    "prompt_tokens": 22053,
+    "output_tokens": 15666
+  },
+  "config": {
+    "seed": 42,
+    "temperature": 0.0,
+    "max_rounds": 2
+  }
+}

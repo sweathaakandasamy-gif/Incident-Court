@@ -1,0 +1,8 @@
+{
+ "alert": "dq_check null_rate(customer_id) breached",
+ "source": "data_quality_monitor",
+ "fired_at": "2026-12-18T05:20:00Z",
+ "metric": "orders.customer_id null_rate",
+ "observed": "38.2%",
+ "expected": "<1%"
+}

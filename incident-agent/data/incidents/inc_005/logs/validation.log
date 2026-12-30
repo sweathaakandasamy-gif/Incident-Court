@@ -1,0 +1,4 @@
+2026-12-18T05:10:02Z INFO  validating orders_20261218.csv rows=121004
+2026-12-18T05:10:04Z ERROR rule not_null(customer_id) failed: null_rate=38.2% threshold=1.0% (46221 of 121004 rows)
+2026-12-18T05:10:04Z ERROR rule unique(order_id) failed: 41210 duplicate keys
+2026-12-18T05:10:05Z WARN  quarantining batch 20261218

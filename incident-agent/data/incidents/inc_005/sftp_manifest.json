@@ -1,0 +1,7 @@
+{
+ "file": "orders_20261218.csv",
+ "generated_at": "2026-12-18T03:41:07Z",
+ "producer_status": "PARTIAL_EXPORT",
+ "rows_declared": 121004,
+ "note": "export interrupted and resumed"
+}

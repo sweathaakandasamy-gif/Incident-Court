@@ -1,0 +1,6 @@
+source: crm_api
+max_concurrency: 32
+page_size: 100
+retry:
+  max_attempts: 5
+  backoff_seconds: 2

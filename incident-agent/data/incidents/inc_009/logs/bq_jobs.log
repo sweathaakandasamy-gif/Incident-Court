@@ -1,0 +1,8 @@
+2026-12-18T07:50:00Z INFO  all load jobs succeeded in previous run
+2026-12-18T08:10:04Z ERROR bq load job analytics.orders failed: 503 Service Unavailable: backendError, please retry later
+2026-12-18T08:11:20Z ERROR bq load job analytics.customers failed: 503 Service Unavailable: backendError, please retry later
+2026-12-18T08:12:41Z ERROR bq load job analytics.payments failed: 503 Service Unavailable: backendError, please retry later
+2026-12-18T08:14:02Z ERROR bq load job analytics.returns failed: 503 Service Unavailable: backendError, please retry later
+2026-12-18T08:15:30Z ERROR bq load job analytics.inventory failed: 503 Service Unavailable: backendError, please retry later
+2026-12-18T08:16:00Z WARN  retry budget exhausted for 6 of 7 jobs
+2026-12-18T08:17:11Z ERROR bq load job analytics.shipments failed: 503 Service Unavailable: backendError, please retry later

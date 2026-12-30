@@ -1,0 +1,2 @@
+commit 88f3d20 (2026-12-10 14:02) author=dev1
+    docs: describe dq rules in wiki
